@@ -47,6 +47,7 @@ export default defineConfig(
   {
     files: ['**/*.astro'],
     languageOptions: { parserOptions: { parser: ts.parser } },
+    rules: { '@typescript-eslint/no-unsafe-return': 'off' },
   },
   {
     plugins: {

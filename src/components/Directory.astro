@@ -1,0 +1,47 @@
+---
+import { getHome, getSections } from '../content/site'
+import Section from './Section.astro'
+
+const { listing, promptHint } = await getHome()
+const { all, listed } = await getSections()
+---
+
+<nav class="directory" aria-label="Directory">
+  <p class="listing">~ $ {listing}</p>
+  {
+    listed.map(({ id, data }, index) => (
+      <a
+        href={`#${id}`}
+        data-section={id}
+        data-layer={data.layer}
+        data-current={index === 0 ? '' : undefined}
+      >
+        <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        {id}/
+      </a>
+    ))
+  }
+</nav>
+
+<form class="prompt">
+  <label for="command">~ $</label>
+  <input
+    id="command"
+    type="text"
+    aria-label="Terminal command"
+    placeholder={promptHint}
+    autocomplete="off"
+    autocapitalize="none"
+    spellcheck="false"
+    enterkeyhint="go"
+  />
+  <output class="output" for="command"></output>
+</form>
+
+{all.map((section) => <Section section={section} />)}
+
+<script>
+  import { initDirectory } from '../scripts/directory'
+
+  initDirectory()
+</script>

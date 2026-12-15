@@ -1,0 +1,176 @@
+@font-face {
+  font-family: Plex;
+  font-display: swap;
+  src: url('/fonts/plex.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Inter;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: dark;
+
+  --bg: #040404;
+  --ink: #cecece;
+  --muted: #929292;
+  --edge: clamp(24px, 5vw, 120px);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    clamp(14px, 1.3vw, 19px)/1.5 Plex,
+    monospace;
+  min-height: 100svh;
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+  isolation: isolate;
+}
+
+header,
+footer,
+.utilities,
+footer div {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.4vw, 3rem);
+}
+
+header,
+footer {
+  position: relative;
+  z-index: 2;
+  justify-content: space-between;
+  padding: clamp(12px, 4svh, 48px) var(--edge);
+  pointer-events: none;
+}
+
+header > *,
+footer > * {
+  pointer-events: auto;
+}
+
+footer,
+.utilities,
+.muted {
+  color: var(--muted);
+  font-size: clamp(13px, 1.15vw, 17px);
+}
+
+button {
+  cursor: pointer;
+}
+
+a:hover,
+button:hover {
+  color: white;
+}
+
+:focus-visible {
+  outline: 1px solid #bbb;
+  outline-offset: 4px;
+}
+
+main {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 35% 65%;
+}
+
+.console {
+  z-index: 1;
+  min-width: 0;
+  padding-left: var(--edge);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 6svh, 78px);
+}
+
+.identity {
+  font-family: Inter, Arial, sans-serif;
+  font-weight: 350;
+}
+
+.identity h1 {
+  font-size: clamp(32px, 3.55vw, 78px);
+  letter-spacing: -0.064em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.identity p {
+  font-size: clamp(16px, 1.52vw, 24px);
+  letter-spacing: -0.025em;
+  color: #aaa;
+  margin-top: 0.45rem;
+}
+
+@media (width <= 760px) {
+  main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  .console {
+    gap: clamp(10px, 2svh, 18px);
+    padding-inline: var(--edge);
+  }
+
+  .identity h1 {
+    font-size: clamp(26px, 8vw, 40px);
+    white-space: normal;
+  }
+
+  .identity p {
+    font-size: 15px;
+    margin-top: 3px;
+  }
+
+  header,
+  footer {
+    padding-block: 14px;
+  }
+
+  .utilities {
+    gap: 1rem;
+  }
+
+  footer span {
+    display: none;
+  }
+}
+
+@media (width <= 360px), (width <= 430px) and (hover: hover) {
+  .muted {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .identity,
+  .directory,
+  .prompt,
+  .destination:target {
+    animation: uncover 0.55s cubic-bezier(0.22, 0.7, 0.25, 1) both;
+  }
+
+  @keyframes uncover {
+    from {
+      opacity: 0.25;
+      transform: translateY(7px);
+    }
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  [data-vim] {
+    display: none;
+  }
+}

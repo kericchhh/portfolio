@@ -1,0 +1,14 @@
+export const hasModifier = (event: KeyboardEvent | MouseEvent): boolean =>
+  event.altKey || event.ctrlKey || event.metaKey
+
+export const isEditable = (target: EventTarget | null): boolean =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || target.matches('input, textarea, select'))
+
+export const isInspecting = (): boolean =>
+  document.querySelector('.assembly[data-inspecting]') !== null
+
+export function focusVisibly(element: HTMLElement | undefined): void {
+  element?.focus({ preventScroll: true })
+  element?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+}

@@ -1,0 +1,63 @@
+---
+title: Help
+---
+
+### Navigation
+
+- **`j` `k` or `↓` `↑`**\
+  Move within the focused directory
+- **`Enter`**\
+  Open
+- **`Esc`**\
+  Back to index
+- **`/`**\
+  Focus the prompt
+- _`vim:off` or `vim`_\
+  Toggle Vim mode via button or prompt
+- **`?`**\
+  Show this help
+
+### Vim mode
+
+- **`j` `k`**\
+  Move from anywhere on the page
+- **`g` `g` or `G`**\
+  First or last item
+- **`l`**\
+  Focus the model
+- **`h`**\
+  Leave the model, or go back to index
+- **`:`**\
+  Focus the prompt
+- **`Esc`**\
+  Leave the prompt
+
+### Prompt
+
+- _`ls`_\
+  List sections
+- _`work` or `cd work`_\
+  Open a section
+- _`cd ..`_\
+  Back to index
+- _`github`, `linkedin`_\
+  Open a profile
+- **`↑` `↓`**\
+  Command history
+- **`Tab`**\
+  Complete a command
+
+### Model, while focused
+
+- **`Arrow keys`**\
+  Rotate
+- **`Enter`**\
+  Inspect
+- **`E` or double-click**\
+  Expand or collapse layers
+- **`R`**\
+  Reset
+- **`+` `−`**\
+  Zoom
+- **`Esc`**\
+  Exit inspection

@@ -1,0 +1,45 @@
+<section class="assembly" aria-label="Assembly">
+  <div class="stage">
+    <img
+      src="/assembly.webp"
+      width="1200"
+      height="1200"
+      alt="Architectural sculpture of separated concrete slabs around a dark central structure"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <canvas
+      tabindex="0"
+      inert
+      aria-label="Interactive concrete sculpture. Arrow keys rotate, Enter inspects, E expands, R resets. While inspecting, plus and minus zoom and Escape exits."
+    ></canvas>
+    <button type="button" data-command="inspect" disabled>inspect</button>
+    <div class="inspection" hidden>
+      <button type="button" data-command="expand" disabled>expand</button>
+      <button type="button" data-command="reset" disabled>reset</button>
+      <button
+        type="button"
+        data-command="zoom-out"
+        aria-label="Zoom out"
+        disabled
+      >
+        −
+      </button>
+      <button
+        type="button"
+        data-command="zoom-in"
+        aria-label="Zoom in"
+        disabled
+      >
+        +
+      </button>
+    </div>
+  </div>
+  <span class="status sr-only" role="status"></span>
+</section>
+
+<script>
+  import { initAssemblies } from '../scripts/assembly-controls'
+
+  initAssemblies()
+</script>

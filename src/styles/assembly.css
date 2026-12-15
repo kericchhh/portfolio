@@ -1,0 +1,137 @@
+.assembly {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 66%;
+  height: 100svh;
+  overflow: clip;
+  grid-template-rows: minmax(0, 1fr);
+  display: grid;
+  place-items: center;
+}
+
+.stage {
+  position: relative;
+  width: min(100%, 107svh);
+  aspect-ratio: 1;
+}
+
+canvas,
+.stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+canvas {
+  opacity: 0;
+}
+
+canvas:focus-visible {
+  outline-offset: -6px;
+  outline-color: #444;
+}
+
+[data-ready] canvas {
+  opacity: 1;
+  cursor: grab;
+}
+
+[data-ready] img {
+  visibility: hidden;
+}
+
+[data-inspecting] canvas {
+  touch-action: none;
+}
+
+[data-ready] canvas:active {
+  cursor: grabbing;
+}
+
+.stage button {
+  background: var(--bg);
+  color: #aaa;
+  padding: 0.5rem;
+  min-height: 42px;
+  font-size: 13px;
+}
+
+.stage button:hover {
+  color: white;
+}
+
+.stage button:disabled {
+  display: none;
+}
+
+.stage button[aria-disabled='true'] {
+  color: #777;
+}
+
+[data-command='inspect'],
+.inspection {
+  position: absolute;
+  right: 3%;
+  bottom: 10%;
+}
+
+[data-command='inspect']::before {
+  content: '[ ';
+}
+
+[data-command='inspect']::after {
+  content: ' ]';
+}
+
+.inspection:not([hidden]) {
+  display: flex;
+  bottom: calc(10% + 45px);
+  flex-direction: column;
+}
+
+@media (width <= 760px) {
+  .assembly {
+    position: relative;
+    width: 100%;
+    height: auto;
+    grid-template-rows: auto;
+    order: -1;
+  }
+
+  .stage {
+    width: min(100%, 43svh);
+    min-width: min(100%, 255px);
+  }
+
+  [data-command='inspect'] {
+    bottom: 0;
+    right: 0;
+  }
+
+  .inspection:not([hidden]) {
+    bottom: 44px;
+    right: 0;
+  }
+}
+
+@media (width <= 760px) and (height <= 730px) {
+  .stage {
+    width: min(100%, 36svh);
+    min-width: min(100%, 205px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    animation: assemble 850ms cubic-bezier(0.15, 0.74, 0.24, 1) both;
+  }
+
+  @keyframes assemble {
+    from {
+      opacity: 0;
+      transform: translateY(-2%);
+    }
+  }
+}

@@ -32,23 +32,23 @@ Use occasional subtle movement and keyboard hints to signal interactivity. Skip 
 
 ### Assembly
 
-Assembly is the interactive centerpiece of the Index. Keep the separated concrete slabs, dark central structure and offset modules from A2. Model the sides, undersides and joints exposed by rotation. Use narrow highlights on beveled edges and changes in surface roughness to reveal detail in shadow. Preserve the silhouette at phone size.
+Assembly is the interactive centerpiece of the Index. Use the low axonometric view from A2 with a 16° elevation and a 44° horizontal angle. Let the five offset concrete slabs fill nearly the full desktop height. Group narrow recesses along the edges and expose the central spine in the gaps. Model the sides, undersides and joints exposed by rotation. Use narrow highlights on beveled edges and changes in surface roughness to reveal detail in shadow. Preserve the silhouette at phone size.
 
 Detail the outer slabs with recessed panels, vents, rails and joints. Expose intricate machinery around the central core. Use geometry for silhouette changes and visible gaps. Bake fine surface detail into textures. Keep moving parts separate and avoid baking shadows across joints that open.
 
 #### Controls
 
-- Drag horizontally through 360°. Limit vertical tilt to keep the building upright. Start with a range of 15° below to 45° above the horizon and check both extremes for clipping.
+- Drag horizontally through 360°. Limit vertical tilt to keep the building upright. Limit tilt to 15° below and 45° above the horizon. With the model focused, ease arrow-key rotation in and out independently of keyboard repeat speed. Stop on focus loss.
 - On release, carry the drag velocity into a damped spin. Cap the speed, allow immediate interruption and stop completely below a small velocity threshold.
-- Offer Expand and Collapse to separate all layers together and reveal the core. Preserve the viewing angle. Keep individual parts attached to their assigned paths.
-- Inspect enables bounded zoom and rotation. Provide keyboard and button alternatives to dragging. Reset restores the opening pose, zoom and layer spacing. Keep a visible, touch-accessible Exit control inside the viewer. Exit or Escape returns focus to Inspect and restores page gestures. On touchscreens, preserve page scrolling and browser zoom over the model until the visitor explicitly enters inspection.
+- Keep the homepage free of a viewer toolbar. Double-click or press E to separate or collapse all layers together. Preserve the viewing angle. Keep individual parts attached to their assigned paths.
+- Enter or the discreet Inspect overlay enables bounded zoom and rotation. Reveal zoom, expansion and reset controls only during inspection. Reset restores the opening pose, zoom and layer spacing. Keep a visible, touch-accessible Exit control inside the viewer. Exit or Escape returns focus to Inspect and restores page gestures. On touchscreens, preserve page scrolling and browser zoom over the model until the visitor explicitly enters inspection.
 - Honor reduced motion by disabling inertia and automatic movement. Keep manual rotation available and apply layer changes immediately.
 
 Keep the name and controls stationary. On directory hover or keyboard focus, Work slides the upper slab outward, Experience separates the middle layers, About reveals the core and Contact extends the base. Show these previews only from the resting pose. Cancel previews on direct interaction and preserve the visitor’s chosen view until reset. Under reduced motion, highlight the relevant layer in place. Every destination remains accessible without the model.
 
 #### Delivery and performance
 
-Use Blender to author a modular GLB and Three.js to render it directly. Start with Meshopt geometry compression, KTX2 textures and baked ambient occlusion. Measure decoder overhead and keep compression where it improves delivery. Reuse geometry and materials across repeated parts.
+Use Blender to author a modular GLB and Three.js to render it directly. Use Meshopt geometry compression, vertex colors and procedural concrete grain. Revisit KTX2 only if image textures become necessary. Measure decoder overhead and keep compression where it improves delivery. Reuse geometry and materials across repeated parts.
 
 Show a lightweight still matching the opening pose. Reserve its space and keep the directory usable immediately. Load the renderer, decoders and model after critical content, prioritizing an explicit inspection request. Keep the still if rendering fails. Report all deferred bytes separately from the [initial page budget](README.md#performance-targets).
 

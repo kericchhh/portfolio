@@ -1,0 +1,6 @@
+---
+const html = await Astro.slots.render('default')
+const content = html.replace(/(<h[1-6]) id="[^"]*"/g, '$1')
+---
+
+<Fragment set:html={content} />
