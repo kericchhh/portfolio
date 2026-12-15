@@ -32,19 +32,19 @@ Use occasional subtle movement and keyboard hints to signal interactivity. Skip 
 
 ### Assembly
 
-Assembly is the interactive centerpiece of the Index. Use the low axonometric view from A2 with a 16° elevation and a 44° horizontal angle. Let the five offset concrete slabs fill nearly the full desktop height. Group narrow recesses along the edges and expose the central spine in the gaps. Model the sides, undersides and joints exposed by rotation. Use narrow highlights on beveled edges and changes in surface roughness to reveal detail in shadow. Preserve the silhouette at phone size.
+Assembly is the interactive centerpiece of the Index. Use the low axonometric view from A2 with a 16° elevation and a 34° horizontal angle, turned only enough to show the screen. Shape one concrete mainframe that fuses a computer and a server and reads as a building first. Set a deep screen in the upper half with a thin slot under it, server blades and heavy drawers below, and a keyboard slab jutting out at the base. Let it fill nearly the full desktop height. Avoid logos, plastic and cute retro details. Model the sides, undersides and joints exposed by rotation. Use narrow highlights on beveled edges and changes in surface roughness to reveal detail in shadow. Preserve the silhouette at phone size.
 
-Detail the outer slabs with recessed panels, vents, rails and joints. Expose intricate machinery around the central core. Use geometry for silhouette changes and visible gaps. Bake fine surface detail into textures. Keep moving parts separate and avoid baking shadows across joints that open.
+Detail every side with formwork joints, vents, recessed panels and ports. Expose dark machinery around the central core when the casing opens. Use geometry for silhouette changes and visible gaps. Cast sunlight with a shadow map that updates only when the model moves. Bake occlusion per part and avoid baking shadows across joints that open.
 
 #### Controls
 
 - Drag horizontally through 360°. Limit vertical tilt to keep the building upright. Limit tilt to 15° below and 45° above the horizon. With the model focused, ease arrow-key rotation in and out independently of keyboard repeat speed. Stop on focus loss.
 - On release, carry the drag velocity into a damped spin. Cap the speed, allow immediate interruption and stop completely below a small velocity threshold.
-- Keep the homepage free of a viewer toolbar. Double-click or press E to separate or collapse all layers together. Preserve the viewing angle. Keep individual parts attached to their assigned paths.
-- Enter or the discreet Inspect overlay enables bounded zoom and rotation. Reveal zoom, expansion and reset controls only during inspection. Reset restores the opening pose, zoom and layer spacing. Keep a visible, touch-accessible Exit control inside the viewer. Exit or Escape returns focus to Inspect and restores page gestures. On touchscreens, preserve page scrolling and browser zoom over the model until the visitor explicitly enters inspection.
-- Honor reduced motion by disabling inertia and automatic movement. Keep manual rotation available and apply layer changes immediately.
+- Keep the homepage free of a viewer toolbar. Double-click or press E to separate or collapse all parts together. Preserve the viewing angle. Keep individual parts attached to their assigned paths.
+- Enter or the discreet Inspect overlay enables bounded zoom and rotation. Reveal zoom, expansion and reset controls only during inspection. Reset restores the opening pose, zoom and part spacing. Keep a visible, touch-accessible Exit control inside the viewer. Exit or Escape returns focus to Inspect and restores page gestures. On touchscreens, preserve page scrolling and browser zoom over the model until the visitor explicitly enters inspection.
+- Honor reduced motion by disabling inertia and automatic movement. Keep manual rotation available and apply part changes immediately.
 
-Keep the name and controls stationary. On directory hover or keyboard focus, Work slides the upper slab outward, Experience separates the middle layers, About reveals the core and Contact extends the base. Show these previews only from the resting pose. Cancel previews on direct interaction and preserve the visitor’s chosen view until reset. Under reduced motion, highlight the relevant layer in place. Every destination remains accessible without the model.
+Keep the name and controls stationary. On directory hover or keyboard focus, Work slides three blades out, Experience opens the drawers in steps, About parts the casing to reveal the core, Contact pushes the keyboard forward and CV ejects a thin slab from the slot. Brighten the moving parts and turn on their narrow white light strips. Keep every strip off at rest. Light all strips in the expanded view. Show the prompt with a still cursor on the screen at rest and the section name during a preview. Keep previews working at any rotation or zoom and preserve the visitor’s chosen view. Under reduced motion, light the relevant parts in place. Every destination remains accessible without the model.
 
 #### Delivery and performance
 

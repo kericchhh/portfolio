@@ -2,6 +2,8 @@ import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
 import { defineCollection } from 'astro:content'
 
+import { layers } from './scripts/assembly-parts'
+
 const text = z.string().trim().min(1)
 const command = z
   .string()
@@ -49,7 +51,7 @@ const sections = defineCollection({
   schema: z.strictObject({
     title: text,
     order: z.number().optional(),
-    layer: z.enum(['top', 'middle', 'core', 'base']).optional(),
+    layer: z.enum(layers).optional(),
   }),
 })
 

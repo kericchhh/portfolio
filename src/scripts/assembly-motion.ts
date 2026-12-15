@@ -18,13 +18,12 @@ function rotation({ canvas, read, dispatch, reduced }: Gesture) {
     speed = 0
     drag = undefined
   }
-  canvas.addEventListener('assembly-stop', stop)
-  canvas.addEventListener('cancel-spin', stop)
+  for (const name of ['assembly-stop', 'cancel-spin', 'pointercancel'])
+    canvas.addEventListener(name, stop)
   canvas.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || !event.isPrimary) return
     if (event.pointerType !== 'mouse' && !read().inspecting) return
     stop()
-    canvas.dispatchEvent(new Event('assembly-manual'))
     canvas.setPointerCapture(event.pointerId)
     drag = event
   })
@@ -43,7 +42,6 @@ function rotation({ canvas, read, dispatch, reduced }: Gesture) {
     drag = undefined
     dispatch({ type: 'rotate', yaw: 0, tilt: 0 })
   })
-  canvas.addEventListener('pointercancel', stop)
   return (dt: number) => {
     if (reduced.matches) speed = 0
     if (drag || Math.abs(speed) < 0.001) return
@@ -52,11 +50,7 @@ function rotation({ canvas, read, dispatch, reduced }: Gesture) {
   }
 }
 
-function inspect(
-  canvas: HTMLCanvasElement,
-  read: () => Pose,
-  dispatch: Dispatch,
-) {
+function bindWheel({ canvas, read, dispatch }: Gesture) {
   canvas.addEventListener(
     'wheel',
     (event) => {
@@ -68,13 +62,23 @@ function inspect(
   )
 }
 
+function bindInput(gesture: Gesture) {
+  const spin = rotation(gesture)
+  const keys = bindKeys(gesture.canvas, gesture.dispatch, gesture.reduced)
+  bindWheel(gesture)
+  return (dt: number, duration: number) => {
+    spin(dt)
+    keys(duration > 100 ? 16 : dt)
+  }
+}
+
 function adapt() {
   let density = 2
   let slow = 0
   return (duration: number) => {
     slow = duration > 21 ? slow + 1 : Math.max(0, slow - 0.12)
     if (slow >= 5) {
-      density = Math.max(0.8, Math.min(devicePixelRatio, density) * 0.85)
+      density = Math.max(1, density * 0.85)
       slow = 0
     }
     return density
@@ -128,16 +132,15 @@ export async function mount(
   dispatch: Dispatch,
 ) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const spin = rotation({ canvas, read, dispatch, reduced })
-  const keys = bindKeys(canvas, dispatch, reduced)
+  const steer = bindInput({ canvas, read, dispatch, reduced })
   let frame = 0
   let visible = false
   const paint = adaptRender(await createScene(canvas, invalidate))
   paint(read(), 0, 0)
   const present = safeFrames(canvas, paint, read)
-  inspect(canvas, read, dispatch)
   let last = 0
   let amount = 0
+  let chained = false
   visible = true
   function invalidate() {
     if (!frame && visible && !document.hidden)
@@ -148,12 +151,13 @@ export async function mount(
     const duration = now - last
     const dt = Math.min(50, duration)
     last = now
-    spin(dt)
-    keys(duration > 100 ? 16 : dt)
+    steer(dt, duration)
     const pose = read()
     const end = Number(pose.expanded)
     amount = reduced.matches ? end : separation(end, amount, dt)
-    if (present(pose, amount, duration) && amount !== end) invalidate()
+    const load = chained ? duration : 0
+    if (present(pose, amount, load) && amount !== end) invalidate()
+    chained = frame !== 0
   }
   observe(canvas, invalidate, reduced, (value) => {
     if (value === null) amount = 0

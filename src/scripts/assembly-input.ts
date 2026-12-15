@@ -50,7 +50,6 @@ export function bindKeys(
       return
     event.preventDefault()
     if (event.repeat && !reduced.matches) return
-    canvas.dispatchEvent(new Event('assembly-manual'))
     canvas.dispatchEvent(new Event('cancel-spin'))
     motion.press(event.key)
     if (reduced.matches) {

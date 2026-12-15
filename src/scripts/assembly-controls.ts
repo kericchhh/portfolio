@@ -131,9 +131,7 @@ class AssemblyControls {
     const action = commands.get(command)
     if (!action) return
 
-    const signal = command === 'reset' ? 'assembly-reset' : 'assembly-manual'
     canvas.dispatchEvent(new Event('assembly-stop'))
-    canvas.dispatchEvent(new Event(signal))
     this.dispatch(action)
     this.moveFocus(wasInspecting)
   }

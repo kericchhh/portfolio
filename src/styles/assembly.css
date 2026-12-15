@@ -29,8 +29,7 @@ canvas {
 }
 
 canvas:focus-visible {
-  outline-offset: -6px;
-  outline-color: #444;
+  outline-color: transparent;
 }
 
 [data-ready] canvas {
@@ -77,6 +76,15 @@ canvas:focus-visible {
   bottom: 10%;
 }
 
+canvas:focus-visible ~ [data-command='inspect'] {
+  color: white;
+}
+
+.assembly:not([data-inspecting]) [data-command='inspect'] {
+  background: linear-gradient(var(--bg), var(--bg)) center / 100% 1.6em
+    no-repeat;
+}
+
 [data-command='inspect']::before {
   content: '[ ';
 }
@@ -85,10 +93,20 @@ canvas:focus-visible {
   content: ' ]';
 }
 
+canvas:focus-visible ~ [data-command='inspect']::before {
+  content: '› [ ';
+}
+
 .inspection:not([hidden]) {
   display: flex;
   bottom: calc(10% + 45px);
   flex-direction: column;
+}
+
+@media (760px < width <= 1100px) {
+  [data-command='inspect'] {
+    bottom: 5%;
+  }
 }
 
 @media (width <= 760px) {

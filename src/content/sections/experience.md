@@ -1,7 +1,7 @@
 ---
 title: Experience
 order: 2
-layer: middle
+layer: drawers
 ---
 
 - [Mensa Philosophical Circle](/cv/#work-experience)\

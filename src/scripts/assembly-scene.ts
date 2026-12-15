@@ -1,9 +1,8 @@
+import type { Object3D } from 'three'
 import {
-  DirectionalLight,
-  HemisphereLight,
+  Group,
   MathUtils,
   Mesh,
-  MeshPhongMaterial,
   OrthographicCamera,
   Scene,
   WebGLRenderer,
@@ -11,135 +10,168 @@ import {
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
+import { frameHalf, frameStage, restingYaw } from './assembly-camera'
+import { createSunlight } from './assembly-light'
+import { createMaterials } from './assembly-material'
+import { createMotion } from './assembly-parts'
 import type { Pose } from './assembly-pose'
-import { previewLayer, previewLink } from './assembly-preview'
+import { watchPreview } from './assembly-preview'
+import { createScreen } from './assembly-screen'
 
 const radians = MathUtils.degToRad
 
-function concrete(occluded: boolean) {
-  const material = new MeshPhongMaterial({
-    vertexColors: true,
-    specular: 0x101010,
-    shininess: 24,
-  })
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader =
-      'varying vec3 surface;\n' +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nsurface = position;',
-      )
-    shader.fragmentShader =
-      'varying vec3 surface;\n' +
-      shader.fragmentShader.replace(
-        '#include <color_fragment>',
-        `
-      #include <color_fragment>
-      vec3 cell = fract(floor(surface * 740.) * vec3(.1031,.1030,.0973));
-      cell += dot(cell,cell.yzx+33.33);
-      float grain = fract((cell.x + cell.y) * cell.z);
-      float shade = ${occluded ? 'smoothstep(.24,1.22,length(surface.xz))' : '1.'};
-      diffuseColor.rgb *= (.80 + .40 * grain) * (.13 + .87 * shade);
-      diffuseColor.rgb *= .76 - .40 * surface.x - .17 * surface.z;
-    `,
-      )
-  }
-  material.customProgramCacheKey = () => String(occluded)
-  return material
+const isMesh = (object: Object3D | undefined): object is Mesh =>
+  object instanceof Mesh
+
+function findMesh(scene: Group, name: string): Mesh {
+  const mesh = scene.getObjectByName(name)
+  if (!isMesh(mesh)) throw new Error(`The model needs ${name}`)
+  return mesh
 }
 
-function lighting(scene: Scene) {
-  const key = new DirectionalLight(0xffffff, 2.4)
-  key.position.set(-4, 7, 1)
-  const rim = new DirectionalLight(0xffffff, 3.8)
-  rim.position.set(1, 2, -5)
-  scene.add(key, rim, new HemisphereLight(0xffffff, 0x444444, 0.55))
+function readNames({ parts }: Record<string, unknown>): string[] {
+  if (!Array.isArray(parts)) throw new Error('The model needs part names')
+  return parts.map(String)
 }
 
-async function sculpture() {
+async function loadModel() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const { scene } = await loader.loadAsync('/assembly.glb')
-  const layers = scene.children.map((part) => {
-    const material = concrete(/^Deck[0-3]$/.test(part.name))
-    if (part instanceof Mesh) part.material = material
-    const preview = previewLayer(part, material, Number(part.name.at(4)))
-    const base = part.position.clone()
-    const deck = part.name.startsWith('Deck')
-      ? Number(part.name.slice(4)) - 2
-      : 0
-    const side = part.name === 'East' ? 1 : part.name === 'West' ? -1 : 0
-    const scale = part.scale.y
-    return (
-      amount: number,
-      offset: (deck: number) => number,
-      elapsed: number,
-    ) => {
-      part.position.copy(base)
-      part.position.y += (deck * 0.44 + side * 0.22) * amount
-      part.position.x += side * 0.47 * amount
-      part.position.z -= side * 0.24 * amount
-      if (part.name === 'Spine') part.scale.y = scale * (0.76 + 0.28 * amount)
-      return preview(offset, elapsed)
-    }
-  })
-  return { scene, layers }
+  scene.updateMatrixWorld(true)
+  return {
+    body: findMesh(scene, 'Mainframe'),
+    screen: findMesh(scene, 'Screen'),
+  }
 }
 
 function createRenderer(canvas: HTMLCanvasElement) {
-  return new WebGLRenderer({
+  const renderer = new WebGLRenderer({
     canvas,
     antialias: true,
     alpha: true,
     powerPreference: 'low-power',
   })
+  renderer.debug.onShaderError = () => {
+    throw new Error('The concrete shader failed')
+  }
+  return renderer
 }
-export async function createScene(
-  canvas: HTMLCanvasElement,
-  invalidate: () => void,
-) {
-  const model = await sculpture()
-  const renderer = createRenderer(canvas)
-  const offset = previewLink(canvas, invalidate)
-  let last = 0
+
+async function sculpture(canvas: HTMLCanvasElement) {
+  const { body, screen } = await loadModel()
+  const motion = createMotion([...readNames(body.userData), 'Screen'])
+  const materials = createMaterials(body, motion)
+  const detailed = canvas.clientWidth > 500
+  const caster = new Mesh(body.geometry, materials.depth)
+  const sunlight = createSunlight(caster, detailed ? 2048 : 1024)
+  const solid = new Mesh(body.geometry, materials.build(sunlight))
+  const write = await createScreen(screen)
+  for (const mesh of [caster, solid, screen]) mesh.frustumCulled = false
+  return {
+    motion,
+    sunlight,
+    write,
+    turn: materials.turn,
+    turntable: new Group().add(solid, screen),
+    seat: createSeat(screen, motion.offsets),
+  }
+}
+
+type Sculpture = Awaited<ReturnType<typeof sculpture>>
+
+function createSeat(screen: Mesh, offsets: Float32Array) {
+  const home = screen.position.clone()
+  return () => {
+    const [x = 0, y = 0, z = 0] = offsets.subarray(-4)
+    screen.position.set(home.x + x, home.y + y, home.z + z)
+  }
+}
+
+function rotate({ turntable, turn }: Sculpture, pose: Pose): boolean {
+  const { rotation } = turntable
+  const tilt = radians(pose.tilt)
+  const yaw = radians(pose.yaw + restingYaw)
+  if (rotation.x === tilt && rotation.y === yaw) return false
+  rotation.set(tilt, yaw, 0, 'XYZ')
+  turntable.updateMatrixWorld()
+  turn.setFromMatrix4(turntable.matrixWorld)
+  return true
+}
+
+async function createStage(renderer: WebGLRenderer, model: Sculpture) {
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 40)
-  const scene = new Scene()
-  scene.add(model.scene)
-  lighting(scene)
+  const scene = new Scene().add(model.turntable)
   camera.position.z = 12
-  const resize = fit(canvas, renderer)
-  return (pose: Pose, amount: number, density: number) => {
-    const dimensions = resize(density)
-    if (!dimensions) return
-    const { w, h } = dimensions
-    const lift = Math.max(0, pose.tilt - 16)
-    const half = (3.32 + lift * 0.009 + amount * 0.85) / pose.zoom
-    camera.top = half * Math.max(1, h / w)
-    camera.right = half * Math.max(1, w / h)
-    camera.left = -camera.right
-    camera.bottom = -camera.top
+  if (renderer.extensions.has('KHR_parallel_shader_compile'))
+    await Promise.all([
+      model.sunlight.prepare(renderer),
+      renderer.compileAsync(scene, camera),
+    ])
+  return (half: number, { w, h }: Size) => {
+    const { right, top } = frameStage(half, w, h)
+    Object.assign(camera, { right, top, left: -right, bottom: -top })
     camera.updateProjectionMatrix()
-    model.scene.rotation.set(
-      radians(pose.tilt),
-      radians(pose.yaw - 44),
-      0,
-      'XYZ',
-    )
-    const now = performance.now()
-    for (const move of model.layers)
-      if (move(amount, offset, Math.min(32, now - last))) invalidate()
-    last = now
     renderer.render(scene, camera)
   }
 }
 
+function describe(
+  { width, height, clientWidth, clientHeight }: HTMLCanvasElement,
+  { yaw, tilt, zoom }: Pose,
+  levels: readonly number[],
+): string {
+  const size = [width, height, clientWidth, clientHeight]
+  return [...size, yaw, tilt, zoom, ...levels].join()
+}
+
+export async function createScene(
+  canvas: HTMLCanvasElement,
+  invalidate: () => void,
+) {
+  const renderer = createRenderer(canvas)
+  const model = await sculpture(canvas)
+  const draw = await createStage(renderer, model)
+  const preview = watchPreview(invalidate)
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const resize = fit(canvas, renderer)
+  let last = 0
+  let drawn = ''
+  canvas.addEventListener('webglcontextrestored', () => {
+    drawn = ''
+  })
+  return (pose: Pose, amount: number, density: number) => {
+    const size = resize(density)
+    if (!size) return
+    const now = performance.now()
+    const { layer, section } = preview()
+    const drive = { layer, expansion: amount, still: reduced.matches }
+    const elapsed = Math.min(32, now - last)
+    const { settled, moved } = model.motion.advance(drive, elapsed)
+    last = now
+    if (!settled) invalidate()
+    const picture = describe(canvas, pose, [amount, ...model.motion.glow])
+    if (picture + section === drawn && !moved) return
+    const stale = !drawn
+    drawn = picture + section
+    model.write(section)
+    model.seat()
+    if (rotate(model, pose) || moved || stale)
+      model.sunlight.cast(renderer, model.turntable.matrixWorld, amount)
+    const half = frameHalf(pose, amount, model.motion.overhang(drive))
+    draw(half / pose.zoom, size)
+  }
+}
+
+type Size = Readonly<{ w: number; h: number }>
+
 function fit(canvas: HTMLCanvasElement, renderer: WebGLRenderer) {
   let width = 0
   let height = 0
-  return (density: number) => {
+  return (density: number): Size | undefined => {
     const w = canvas.clientWidth
     const h = canvas.clientHeight
-    if (!w || !h) return
-    const ratio = Math.min(devicePixelRatio, density, 1700 / Math.max(w, h))
+    if (!w || !h) return undefined
+    const ratio = Math.min(density, 1700 / Math.max(w, h))
     const nextWidth = Math.round(w * ratio)
     const nextHeight = Math.round(h * ratio)
     if (nextWidth !== width || nextHeight !== height) {

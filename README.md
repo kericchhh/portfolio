@@ -57,7 +57,7 @@ The file name becomes the address (`#notes`), the directory label and the prompt
 
 - `title` is the section heading.
 - `order` sets the position in the directory. Leave it out to hide the section from the directory. You can still link to it with `[Notes](#notes)`.
-- `layer` is optional. It selects the part of the model that moves on hover: `top`, `middle`, `core` or `base`.
+- `layer` is optional. It selects the part of the model that moves and lights up on hover: `blades`, `drawers`, `core`, `keyboard` or `slot`. Without it, only the text on the model's screen changes.
 
 In `help.md`, write keys as ``**`Esc`**`` to draw keycaps and typed commands as ``_`ls`_`` to show plain text.
 
@@ -89,7 +89,7 @@ Run `bun run dev` and open `/` on the development server. The poster loads first
 | ---------------------------------- | -------------------------------------- |
 | Click and drag                     | Rotate the model                       |
 | Arrow keys, with the model focused | Rotate and tilt                        |
-| Double-click or `E`                | Expand or collapse the layers          |
+| Double-click or `E`                | Expand or collapse the model           |
 | Inspect button or `Enter`          | Inspect, enabling zoom and touch drag  |
 | `Escape`                           | Exit inspection or close an open panel |
 | `R`                                | Reset the view                         |
@@ -101,7 +101,7 @@ Vim mode focuses the directory when enabled and is remembered across visits. `j`
 
 Sound starts muted on every page load. Select `snd:off` in the header to enable click sounds for links and buttons. The footer shows the current time in Warsaw.
 
-The model ships as `public/assembly.glb` with Meshopt compression. Vertex colors and a small procedural grain shader provide the surface detail, so there are no texture assets to download.
+The model ships as `public/assembly.glb` with Meshopt compression. Vertex colors carry the concrete tones, baked occlusion and light strips. A small procedural grain shader adds surface detail, so there are no texture assets to download.
 
 ### Rebuild the model
 
@@ -112,7 +112,9 @@ blender -b -t 3 -P scripts/assembly.py
 bunx @gltf-transform/cli@4.5.1 meshopt assembly-raw.glb public/assembly.glb
 ```
 
-After a visible model change, capture the opening pose as a 1200 × 1200 WebP and save it as `public/assembly.webp`. It must match the viewer's initial rotation, tilt and zoom with the layers assembled.
+After a visible model change, capture the opening pose as a 1200 × 1200 WebP and save it as `public/assembly.webp`. It must match the viewer's initial rotation, tilt and zoom with the parts closed and the prompt on the screen.
+
+Slide distances live in `src/scripts/assembly-parts.ts`. The light spilled by each strip is baked for the open position, so update `OPENINGS` in `scripts/mainframe/layout.py` to match and rebuild the model. Keep the section order in `scripts/mainframe/solids.py` the same as `layers` in `assembly-parts.ts`.
 
 ## Performance targets
 

@@ -1,7 +1,7 @@
 ---
 title: Work
 order: 1
-layer: top
+layer: blades
 ---
 
 - [Aux-Battles](https://github.com/kericchhh/aux-battles)\

@@ -8,7 +8,7 @@ The portfolio presents a software engineer’s work and professional background.
 The homepage that introduces the engineer and links directly to **Work**, **Experience**, **About** and **Contact**.
 
 **Assembly**:
-The interactive architectural sculpture on the **Index**, composed of separated concrete slabs around a central structure.
+The interactive concrete mainframe on the **Index**, a brutalist fusion of computer and server whose parts move with the directory.
 
 **Work**:
 The selection of projects that demonstrates engineering decisions and results.

@@ -58,7 +58,7 @@ title: Help
 - **`Enter`**\
   Inspect
 - **`E` or double-click**\
-  Expand or collapse layers
+  Expand or collapse the model
 - **`R`**\
   Reset
 - **`+` `−`**\
