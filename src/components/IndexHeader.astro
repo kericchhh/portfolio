@@ -2,12 +2,13 @@
 import { getHome } from '../content/site'
 
 const { handle, path } = await getHome()
+const help = Astro.url.pathname === '/' ? '#help' : '/#help'
 ---
 
 <header>
   <span>{handle}<span class="muted">{path}</span></span>
   <div class="utilities">
-    <a href="#help" aria-label="Keyboard shortcuts">[?]</a>
+    <a href={help} aria-label="Keyboard shortcuts">[?]</a>
     <button type="button" aria-pressed="false" data-vim>vim:off</button>
     <button type="button" aria-pressed="false" data-sound>snd:off</button>
   </div>

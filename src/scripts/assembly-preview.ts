@@ -5,6 +5,7 @@ const offsets = new Map([
   ['middle', [0, -0.31, 0, 0.31, 0]],
   ['core', [0, 0, -0.64, 0, 0]],
   ['base', [-0.56, 0, 0, 0, 0]],
+  ['all', [-0.22, 0.14, -0.26, 0.16, 0.24]],
 ])
 
 export function previewLink(canvas: HTMLCanvasElement, invalidate: () => void) {

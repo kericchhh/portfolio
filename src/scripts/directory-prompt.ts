@@ -1,9 +1,17 @@
 import type { Panels } from './directory-panels'
 import { hasModifier } from './keyboard-target'
+import type { PromptElements } from './prompt-elements'
 import type { Result } from './terminal'
 import { createHistory, createTerminal } from './terminal'
 import { readTerminalData } from './terminal-data'
 import type { VimMode } from './vim-mode'
+
+function download(url: string): void {
+  const link = document.createElement('a')
+  link.href = url
+  link.download = ''
+  link.click()
+}
 
 type ReadKey = (key: string) => string | undefined
 
@@ -32,15 +40,12 @@ function bindPromptKeys(
 }
 
 export function bindPrompt(
-  form: HTMLFormElement,
+  { form, input, output }: PromptElements,
   panels: Panels,
   vim: VimMode,
 ): void {
-  const input = form.querySelector('input')
-  const output = form.querySelector('output')
-  if (!input || !output) return
   const history = createHistory()
-  const { execute, complete } = createTerminal(readTerminalData())
+  const { execute, complete } = createTerminal(readTerminalData(form))
   const readKey = (key: string) => {
     if (key === 'Tab') return complete(input.value)
     if (key === 'ArrowUp') return history.move(-1, input.value)
@@ -53,6 +58,7 @@ export function bindPrompt(
     if (result.type === 'open') panels.open(result.target)
     if (result.type === 'index') panels.close()
     if (result.type === 'visit') location.assign(result.url)
+    if (result.type === 'download') download(result.url)
     if (result.type === 'vim') vim.toggle()
   }
   form.addEventListener('submit', (event) => {

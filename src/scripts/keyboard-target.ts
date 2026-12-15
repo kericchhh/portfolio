@@ -8,7 +8,7 @@ export const isEditable = (target: EventTarget | null): boolean =>
 export const isInspecting = (): boolean =>
   document.querySelector('.assembly[data-inspecting]') !== null
 
-export function focusVisibly(element: HTMLElement | undefined): void {
+export function focusVisibly(element: HTMLElement | null | undefined): void {
   element?.focus({ preventScroll: true })
   element?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
 }

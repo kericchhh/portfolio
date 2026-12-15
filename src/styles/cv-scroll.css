@@ -1,0 +1,68 @@
+@media screen {
+  body:has(.cv) [data-sound] {
+    min-width: 7ch;
+    text-align: left;
+  }
+
+  .cv .cv-body {
+    padding: 2svh 1rem 30svh;
+    margin-inline: -1rem;
+    box-sizing: content-box;
+  }
+
+  .cv .cv-rail {
+    align-content: start;
+    margin-inline: -6px;
+    padding: 6px;
+  }
+
+  .cv,
+  .cv :is(.cv-body, .cv-rail) {
+    scrollbar-color: #595959 transparent;
+    scrollbar-width: thin;
+  }
+}
+
+@media screen and (height > 480px) {
+  body:has(.cv) {
+    height: 100svh;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: clip;
+  }
+}
+
+@media screen and (height > 480px) and (width > 760px) {
+  body:has(.cv) :is(header, footer) {
+    padding-block: clamp(8px, 12svh - 68px, 48px);
+  }
+
+  main.cv {
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .cv .cv-rail {
+    padding-block: 2svh 6px;
+    overflow-y: auto;
+  }
+
+  .cv .cv-body {
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    margin-right: calc(-1 * var(--edge) + 1rem);
+    padding-right: calc(var(--edge) - 1rem);
+  }
+}
+
+@media screen and (width <= 760px) {
+  body:has(.cv) :is(header, footer) {
+    padding-block: 8px;
+  }
+}
+
+@media screen and (height > 480px) and (width <= 760px) {
+  .cv {
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+}

@@ -1,0 +1,27 @@
+---
+import { cvPage, getCv, getHome, getSections } from '../content/site'
+
+const { promptHint } = await getHome()
+const { listed } = await getSections()
+const { file } = await getCv()
+---
+
+<form
+  class="prompt"
+  data-sections={listed.map(({ id }) => id).join(' ')}
+  data-cv-page={cvPage}
+  data-cv-file={file}
+>
+  <label for="command">~ $</label>
+  <input
+    id="command"
+    type="text"
+    aria-label="Terminal command"
+    placeholder={promptHint}
+    autocomplete="off"
+    autocapitalize="none"
+    spellcheck="false"
+    enterkeyhint="go"
+  />
+  <output class="output" for="command"></output>
+</form>

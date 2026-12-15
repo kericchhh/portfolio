@@ -1,0 +1,57 @@
+---
+import '../styles/cv.css'
+
+import { render } from 'astro:content'
+
+import Prompt from '../components/Prompt.astro'
+import { getCv, getHome } from '../content/site'
+import Shell from '../layouts/Shell.astro'
+
+const { name, role, profiles } = await getHome()
+const { entry, file } = await getCv()
+const { title, description, email } = entry.data
+const { Content, headings } = await render(entry)
+const parts = headings.filter(({ depth }) => depth === 2)
+---
+
+<Shell title={title} description={description}>
+  <main class="cv">
+    <div class="cv-rail">
+      <a href="/" class="cv-back">← index</a>
+      <div class="identity">
+        <h1>{name}</h1><p>{role}</p>
+      </div>
+      <address class="cv-contact">
+        <a href={`mailto:${email}`}>{email}</a>
+        {
+          profiles.map(({ url }) => (
+            <a href={url}>{url.replace(/^https:\/\/(www\.)?|\/$/g, '')}</a>
+          ))
+        }
+      </address>
+      <nav class="cv-index" aria-label="CV sections">
+        {
+          parts.map(({ slug, text }, index) => (
+            <a href={`#${slug}`}>
+              <span aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              {text}
+            </a>
+          ))
+        }
+      </nav>
+      <a href={file} class="cv-download" download>download cv ↓</a>
+      <Prompt />
+    </div>
+    <article class="cv-body" tabindex="-1" aria-label="CV">
+      <Content />
+    </article>
+  </main>
+</Shell>
+
+<script>
+  import { initCv } from '../scripts/cv'
+
+  initCv()
+</script>

@@ -6,15 +6,14 @@ function readProfile({ href, dataset }: HTMLAnchorElement): Profile[] {
   return [{ name: profile, url: href, ...(alias ? { alias } : {}) }]
 }
 
-export function readTerminalData(): TerminalData {
-  const sections = document.querySelectorAll<HTMLAnchorElement>(
-    '.directory a[data-section]',
-  )
+export function readTerminalData({ dataset }: HTMLFormElement): TerminalData {
+  const { sections = '', cvPage: page, cvFile: file } = dataset
   const profiles = document.querySelectorAll<HTMLAnchorElement>(
     'footer a[data-profile]',
   )
   return {
-    sections: [...sections].flatMap(({ dataset }) => dataset.section ?? []),
+    sections: sections.split(' ').filter(Boolean),
     profiles: [...profiles].flatMap(readProfile),
+    ...(page && file ? { cv: { page, file } } : {}),
   }
 }

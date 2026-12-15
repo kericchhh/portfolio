@@ -1,0 +1,93 @@
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  html:has(.cv) {
+    color-scheme: light;
+  }
+
+  body:has(.cv),
+  .cv {
+    display: block;
+    background: white;
+    color: black;
+    font:
+      11pt/1.4 Inter,
+      sans-serif;
+  }
+
+  body:has(.cv) :is(header, footer),
+  .cv :is(.cv-back, .cv-index, .cv-download, .prompt) {
+    display: none;
+  }
+
+  .cv .identity h1 {
+    font-size: 22pt;
+  }
+
+  .cv .identity p {
+    margin: 0;
+    color: black;
+    font-size: 12pt;
+  }
+
+  .cv .cv-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em 1.5em;
+    font:
+      9pt/1.5 Plex,
+      monospace;
+    margin-top: 0.5em;
+  }
+
+  .cv :is(h2, h3, h3 + p) {
+    break-after: avoid;
+  }
+
+  .cv h2 {
+    margin-block: 1.25em 0.5em;
+    border-bottom: 1px solid;
+    font:
+      10pt/1.8 Plex,
+      monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .cv h3 {
+    margin-top: 0.7em;
+    font-weight: 550;
+    font-size: 14pt;
+  }
+
+  .cv :is(em, .cv-body a, code) {
+    font:
+      9pt/1.5 Plex,
+      monospace;
+  }
+
+  .cv em {
+    display: block;
+  }
+
+  .cv :not(h2) + ul {
+    padding-left: 1.3em;
+    break-inside: avoid;
+    list-style: disc;
+  }
+
+  .cv :is(li, p + p) {
+    margin-top: 0.45em;
+    break-inside: avoid;
+  }
+
+  .cv li br {
+    display: none;
+  }
+
+  .cv li strong {
+    margin-right: 0.5em;
+  }
+}

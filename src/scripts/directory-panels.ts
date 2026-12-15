@@ -14,9 +14,7 @@ function findPanel(id: string): HTMLElement | null {
 }
 
 function focusPanel(panel: HTMLElement): void {
-  const heading = panel.querySelector<HTMLElement>('h2')
-  heading?.focus({ preventScroll: true })
-  heading?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  focusVisibly(panel.querySelector('h2'))
 }
 
 function focusIndex(previous: string, opener: Element | null): void {

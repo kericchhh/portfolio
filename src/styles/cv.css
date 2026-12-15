@@ -1,0 +1,247 @@
+@import './cv-print.css';
+@import './cv-scroll.css';
+
+.cv :is(.cv-body, h2):focus-visible {
+  outline: none;
+}
+
+@media screen {
+  .cv {
+    --rule: 1px solid #393939;
+
+    display: grid;
+    grid-template-columns: minmax(16rem, 32%) minmax(0, 1fr);
+    gap: clamp(2.5rem, 8vw, 11rem);
+    align-items: start;
+    padding-inline: var(--edge);
+    overflow-wrap: anywhere;
+  }
+
+  .cv .cv-rail {
+    display: grid;
+    gap: clamp(1rem, 3svh, 2.5rem);
+    font-size: clamp(14px, 1.17vw, 18px);
+  }
+
+  .cv .identity h1 {
+    font-size: clamp(30px, 3.15vw, 60px);
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .cv .cv-back {
+    justify-self: start;
+    color: var(--muted);
+  }
+
+  .cv :is(.cv-contact, .cv-index) {
+    display: grid;
+    justify-items: start;
+  }
+
+  .cv .cv-contact {
+    font-size: max(13px, 0.88em);
+    font-style: normal;
+    color: #aaa;
+  }
+
+  .cv .cv-contact a {
+    padding-block: 0.25em;
+  }
+
+  .cv .cv-index {
+    border-top: var(--rule);
+    padding-top: 1em;
+  }
+
+  .cv .cv-index a {
+    display: flex;
+    align-items: center;
+    gap: 1.5em;
+    min-height: clamp(36px, 5svh, 54px);
+  }
+
+  .cv .cv-index span {
+    color: var(--muted);
+    font-size: 0.85em;
+  }
+
+  .cv .cv-download {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 0.8em 1.2em;
+    text-align: center;
+  }
+
+  .cv .cv-download:is(:hover, :focus-visible) {
+    background: white;
+  }
+
+  .cv .cv-body {
+    font:
+      400 clamp(16px, 1.22vw, 20px)/1.6 Inter,
+      sans-serif;
+    color: #b6b6b6;
+    max-width: 76ch;
+    text-wrap: pretty;
+  }
+
+  .cv h2 {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    scroll-margin-top: 5svh;
+    margin-bottom: 1.75em;
+    color: #eee;
+    font:
+      max(13px, 0.86em)/1.5 Plex,
+      monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    counter-increment: section;
+  }
+
+  .cv h2::before {
+    content: counter(section, decimal-leading-zero);
+    color: var(--muted);
+  }
+
+  .cv h2::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid #595959;
+  }
+
+  .cv h2:not(:first-child) {
+    margin-top: 5em;
+  }
+
+  .cv h3 {
+    color: #eee;
+    font-size: clamp(34px, 3.7vw, 72px);
+    font-weight: 350;
+    line-height: 1.1;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+  }
+
+  .cv :not(h2) + h3 {
+    border-top: var(--rule);
+    margin-top: 1em;
+    padding-top: 1em;
+  }
+
+  .cv h3 + p {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.35em 1em;
+    margin-top: 0.65em;
+    color: #ddd;
+    font-size: 1.1em;
+  }
+
+  .cv .cv-body :is(em, a, code) {
+    font:
+      max(13px, 0.84em)/1.6 Plex,
+      monospace;
+  }
+
+  .cv em {
+    color: var(--muted);
+  }
+
+  .cv .cv-body a {
+    text-decoration: underline;
+    text-decoration-color: #666;
+    text-underline-offset: 0.25em;
+  }
+
+  .cv a:not(.cv-download):is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    color: white;
+  }
+
+  .cv :is(p + p, :not(h2) + ul) {
+    margin-top: 1.5em;
+  }
+
+  .cv :not(h2) + ul li {
+    position: relative;
+    padding-left: 1.5em;
+  }
+
+  .cv :not(h2) + ul li::before {
+    content: '–';
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+  }
+
+  .cv :not(h2) + ul li + li {
+    margin-top: 0.75em;
+  }
+
+  .cv h2 + ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
+    gap: 1.6em 2em;
+  }
+
+  .cv h2 + ul li:last-child {
+    grid-column: 1/-1;
+  }
+
+  .cv strong {
+    color: #eee;
+    font-weight: 500;
+  }
+
+  .cv li strong {
+    line-height: 2;
+  }
+}
+
+@media screen and (height <= 680px) {
+  .cv .cv-rail {
+    gap: 0.8rem;
+  }
+}
+
+@media screen and (width > 760px) and (480px < height <= 590px) {
+  .cv .cv-rail {
+    gap: 0.5rem;
+    font-size: 14px;
+  }
+
+  .cv .cv-index a {
+    min-height: 30px;
+  }
+}
+
+@media screen and (width <= 760px) {
+  .cv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cv .cv-rail {
+    gap: clamp(0.6rem, 3svh - 10px, 1rem);
+  }
+
+  .cv :is(.cv-contact, .cv-index) a,
+  .cv .cv-back {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .cv .cv-contact {
+    justify-items: stretch;
+  }
+
+  .cv h2:not(:first-child) {
+    margin-top: 3.5em;
+  }
+}

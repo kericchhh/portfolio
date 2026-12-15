@@ -1,52 +1,22 @@
 ---
-import '../styles/global.css'
-import '../styles/index.css'
-import '../styles/directory.css'
 import '../styles/assembly.css'
 
 import Assembly from '../components/Assembly.astro'
 import Directory from '../components/Directory.astro'
-import IndexHeader from '../components/IndexHeader.astro'
 import { getHome } from '../content/site'
+import Shell from '../layouts/Shell.astro'
 
-const home = await getHome()
+const { title, description, name, role } = await getHome()
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={home.description} />
-    <link rel="icon" href="data:," />
-    <title>{home.title}</title>
-  </head>
-  <body id="top">
-    <IndexHeader />
-    <main>
-      <div class="console">
-        <div class="identity">
-          <h1>{home.name}</h1><p>{home.role}</p>
-        </div>
-        <Directory />
+<Shell title={title} description={description}>
+  <main>
+    <div class="console">
+      <div class="identity">
+        <h1>{name}</h1><p>{role}</p>
       </div>
-      <Assembly />
-    </main>
-    <footer>
-      <div>
-        {
-          home.profiles.map(({ name, alias, url }) => (
-            <a href={url} data-profile={name} data-alias={alias}>
-              {name} ↗
-            </a>
-          ))
-        }
-      </div>
-      <span
-        >{home.location} &nbsp;<time
-          id="local-time"
-          data-time-zone={home.timeZone}></time></span
-      >
-    </footer>
-  </body>
-</html>
+      <Directory />
+    </div>
+    <Assembly />
+  </main>
+</Shell>

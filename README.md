@@ -36,6 +36,7 @@ All portfolio content lives in `src/content`. Labels for controls, such as `insp
 | To change                                                                  | Edit                                     |
 | -------------------------------------------------------------------------- | ---------------------------------------- |
 | Name, role, page title, location, time zone, prompt hint and profile links | `src/content/home.yaml`                  |
+| The CV page                                                                | `src/content/cv.md`                      |
 | Work, Experience, About, Contact or Help                                   | The matching `src/content/sections` file |
 
 Write section bodies in Markdown. Start headings at `###`, because the section title is the page's second level. For a list item with a description, end its first line with `\` and put the description on the next line.
@@ -61,6 +62,24 @@ The file name becomes the address (`#notes`), the directory label and the prompt
 In `help.md`, write keys as ``**`Esc`**`` to draw keycaps and typed commands as ``_`ls`_`` to show plain text.
 
 Keep `help.md`, because the `[?]` link and `?` shortcut open it. The build stops with a message for invalid fields, file names already taken or badly formed, links to missing sections, and footnotes, which are not supported.
+
+### Update the CV
+
+The `/cv/` page and the PDF are separate, so update both when your CV changes.
+
+1. Edit the text, email or page title in `src/content/cv.md`. Sections start with `##` and entries with `###`. Put dates in `_underscores_`.
+2. Replace `public/karim-kerimbekov-cv.pdf` with the new export, keeping the file name. To use another name, change `file` in `src/content/cv.md`.
+
+Anyone can download the PDF. The current copy has the phone number removed, so leave it out of new exports too. The build stops if the file is missing.
+
+The name, job title and profile links on the page come from `src/content/home.yaml`.
+
+| Command          | Action           |
+| ---------------- | ---------------- |
+| `cv` or `resume` | Open the CV page |
+| `download cv`    | Save the PDF     |
+
+On the CV page with Vim mode on, `j` and `k` scroll, `gg` and `G` go to the top and bottom, and `h` returns to the homepage. `Escape` also returns to the homepage.
 
 ## Homepage
 

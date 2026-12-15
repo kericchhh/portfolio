@@ -4,9 +4,9 @@ order: 1
 layer: top
 ---
 
-- [aux-battles](https://github.com/kericchhh/aux-battles)\
-  Two-player song guessing game. Go.
-- [PianoRoll](https://github.com/kericchhh/PianoRoll)\
-  Interactive MIDI player. TypeScript.
-- [pokedex-cli](https://github.com/kericchhh/pokedex-cli)\
-  REPL Pokédex. TypeScript.
+- [Aux-Battles](https://github.com/kericchhh/aux-battles)\
+  Two-player song guessing game. Go, React, PostgreSQL.
+- [Piano Roll](https://github.com/kericchhh/PianoRoll)\
+  Piano-roll editor with sampled playback. React, TypeScript.
+- [Empire](https://github.com/kericchhh/empire)\
+  Simulation engine where AI agents play rival empires. Rust, Tauri.

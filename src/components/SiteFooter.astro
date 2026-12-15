@@ -1,0 +1,21 @@
+---
+import { getHome } from '../content/site'
+
+const { profiles, location, timeZone } = await getHome()
+---
+
+<footer>
+  <div>
+    {
+      profiles.map(({ name, alias, url }) => (
+        <a href={url} data-profile={name} data-alias={alias}>
+          {name} ↗
+        </a>
+      ))
+    }
+  </div>
+  <span
+    >{location} &nbsp;<time id="local-time" data-time-zone={timeZone}
+    ></time></span
+  >
+</footer>

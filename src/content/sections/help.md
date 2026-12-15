@@ -42,6 +42,10 @@ title: Help
   Back to index
 - _`github`, `linkedin`_\
   Open a profile
+- _`cv`_\
+  Open the CV
+- _`download cv`_\
+  Save the CV as a PDF
 - **`↑` `↓`**\
   Command history
 - **`Tab`**\

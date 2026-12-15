@@ -4,11 +4,13 @@ import { test } from 'node:test'
 import { createTerminal } from '../src/scripts/terminal.ts'
 
 const mastodon = 'https://social.example/@someone'
+const cv = { page: '/cv/', file: '/someone-cv.pdf' }
 
-function setup() {
+function setup(extra = {}) {
   return createTerminal({
     sections: ['notes', 'talks'],
     profiles: [{ name: 'mastodon', url: mastodon, alias: 'masto' }],
+    ...extra,
   })
 }
 
@@ -39,4 +41,24 @@ test('supplied profiles can be visited by name or alias', () => {
   assert.deepEqual(execute('masto'), visit)
   assert.equal(complete('m'), 'mastodon')
   assert.equal(execute('github').type, 'print')
+})
+
+test('a supplied CV can be listed, visited and completed', () => {
+  const { complete, execute } = setup({ cv })
+  for (const line of ['cv', 'resume', 'cd cv']) {
+    assert.deepEqual(execute(line), { type: 'visit', url: cv.page }, line)
+  }
+  assert.deepEqual(execute('ls'), { type: 'print', text: 'notes/ talks/ cv/' })
+  assert.equal(complete('cv'), undefined)
+  assert.equal(complete('r'), 'resume')
+  assert.equal(setup().execute('cv').type, 'print')
+})
+
+test('a supplied CV can be downloaded', () => {
+  const { complete, execute } = setup({ cv })
+  for (const line of ['download cv', 'download resume', 'download']) {
+    assert.deepEqual(execute(line), { type: 'download', url: cv.file }, line)
+  }
+  assert.equal(complete('d'), 'download cv')
+  assert.equal(setup().execute('download cv').type, 'print')
 })

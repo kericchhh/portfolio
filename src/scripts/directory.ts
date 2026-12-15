@@ -3,14 +3,14 @@ import { createCursor } from './directory-cursor'
 import type { Panels } from './directory-panels'
 import { createPanels } from './directory-panels'
 import { bindPrompt } from './directory-prompt'
-import { hasModifier, isEditable, isInspecting } from './keyboard-target'
+import { createHomeNavigation } from './home-navigation'
+import { hasModifier, isInspecting } from './keyboard-target'
+import { findPromptElements } from './prompt-elements'
+import { bindShortcuts } from './shortcuts'
 import { createVimMode } from './vim-mode'
 
 const isPlainClick = (event: MouseEvent): boolean =>
   event.button === 0 && !event.shiftKey && !hasModifier(event)
-
-const canEscape = (panels: Panels): boolean =>
-  panels.current() !== null && !isInspecting()
 
 function bindLinks(panels: Panels): void {
   document.addEventListener('click', (event) => {
@@ -42,44 +42,24 @@ function bindDirectory(directory: HTMLElement, cursor: Cursor): void {
   })
 }
 
-function bindShortcuts(input: HTMLInputElement, panels: Panels): void {
-  const shortcuts = new Map([
-    [
-      '/',
-      () => {
-        input.focus()
-      },
-    ],
-    [
-      '?',
-      () => {
-        panels.open('help')
-      },
-    ],
-    ['Escape', panels.close],
-  ])
-  document.addEventListener('keydown', (event) => {
-    if (event.defaultPrevented || hasModifier(event)) return
-    const shortcut = shortcuts.get(event.key)
-    if (!shortcut || isEditable(event.target)) return
-    if (event.key === 'Escape' && !canEscape(panels)) return
-    event.preventDefault()
-    shortcut()
-  })
-}
-
 export function initDirectory(): void {
   const directory = document.querySelector<HTMLElement>('.directory')
-  const form = document.querySelector<HTMLFormElement>('.prompt')
-  const toggle = document.querySelector<HTMLButtonElement>('[data-vim]')
-  const input = form?.querySelector('input')
-  const output = form?.querySelector('output')
-  if (!directory || !form || !input || !output || !toggle) return
+  const elements = findPromptElements()
+  if (!directory || !elements) return
+  const { input } = elements
   const panels = createPanels(input)
   const cursor = createCursor(directory)
-  const vim = createVimMode({ toggle, input, output }, panels, cursor)
+  const navigation = createHomeNavigation(input, panels, cursor)
+  const vim = createVimMode(elements, navigation)
   bindLinks(panels)
   bindDirectory(directory, cursor)
-  bindShortcuts(input, panels)
-  bindPrompt(form, panels, vim)
+  bindShortcuts({
+    prompt: navigation.motions.prompt,
+    help: () => {
+      panels.open('help')
+    },
+    back: panels.close,
+    canGoBack: () => panels.current() !== null && !isInspecting(),
+  })
+  bindPrompt(elements, panels, vim)
 }

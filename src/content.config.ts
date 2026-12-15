@@ -53,4 +53,14 @@ const sections = defineCollection({
   }),
 })
 
-export const collections = { home, sections }
+const cv = defineCollection({
+  loader: glob({ base: './src/content', pattern: 'cv.md' }),
+  schema: z.strictObject({
+    title: text,
+    description: text,
+    email: z.email(),
+    file: z.string().regex(/^[\w-]+\.pdf$/, 'Use a file name such as cv.pdf'),
+  }),
+})
+
+export const collections = { home, sections, cv }

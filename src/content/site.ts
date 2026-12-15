@@ -1,9 +1,24 @@
+import { existsSync } from 'node:fs'
+
 import type { CollectionEntry } from 'astro:content'
 import { getCollection, getEntry } from 'astro:content'
 
 type Section = CollectionEntry<'sections'>
 
-const reserved = ['top', 'command', 'local-time', 'cd', 'ls', 'clear', 'vim']
+export const cvPage = '/cv/'
+
+const reserved = [
+  'top',
+  'command',
+  'local-time',
+  'cd',
+  'ls',
+  'clear',
+  'vim',
+  'cv',
+  'resume',
+  'download',
+]
 
 const files = Object.keys(
   import.meta.glob('./sections/**/*.{md,mdx,markdown,txt}', {
@@ -49,6 +64,18 @@ export async function getHome(): Promise<CollectionEntry<'home'>['data']> {
   const entry = await getEntry('home', 'home')
   if (!entry) throw new Error('src/content/home.yaml is missing')
   return entry.data
+}
+
+export async function getCv(): Promise<{
+  entry: CollectionEntry<'cv'>
+  file: string
+}> {
+  const entry = await getEntry('cv', 'cv')
+  if (!entry) throw new Error('src/content/cv.md is missing')
+  const { file } = entry.data
+  if (!existsSync(`public/${file}`))
+    throw new Error(`Put your CV at public/${file}`)
+  return { entry, file: `/${file}` }
 }
 
 export async function getSections(): Promise<{
