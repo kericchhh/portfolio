@@ -10,14 +10,21 @@ function focusCurrent(body: HTMLElement): void {
   target.focus({ preventScroll: true })
 }
 
-export function keepScrollable(body: HTMLElement): void {
-  const isUnfocused = () => document.activeElement === document.body
+const isUnfocused = (): boolean => document.activeElement === document.body
 
-  if (isUnfocused()) focusCurrent(body)
+export function focusOnPageShow(focus: () => void): void {
+  const focusIfNeeded = () => {
+    if (isUnfocused()) focus()
+  }
+  focusIfNeeded()
   window.addEventListener('pageshow', () => {
-    requestAnimationFrame(() => {
-      if (isUnfocused()) focusCurrent(body)
-    })
+    requestAnimationFrame(focusIfNeeded)
+  })
+}
+
+export function keepScrollable(body: HTMLElement): void {
+  focusOnPageShow(() => {
+    focusCurrent(body)
   })
   window.addEventListener('hashchange', () => {
     focusCurrent(body)

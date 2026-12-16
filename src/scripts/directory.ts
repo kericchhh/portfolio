@@ -6,6 +6,7 @@ import { bindPrompt } from './directory-prompt'
 import { createHomeNavigation } from './home-navigation'
 import { hasModifier, isInspecting } from './keyboard-target'
 import { findPromptElements } from './prompt-elements'
+import { focusOnPageShow } from './scroll-focus'
 import { bindShortcuts } from './shortcuts'
 import { createVimMode } from './vim-mode'
 
@@ -51,6 +52,7 @@ export function initDirectory(): void {
   const cursor = createCursor(directory)
   const navigation = createHomeNavigation(input, panels, cursor)
   const vim = createVimMode(elements, navigation)
+  focusOnPageShow(panels.focus)
   bindLinks(panels)
   bindDirectory(directory, cursor)
   bindShortcuts({

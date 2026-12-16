@@ -114,7 +114,10 @@
   margin: 1rem 0;
 }
 
-.destination h3,
+.destination h3 {
+  margin: 1.6em 0 0.5em;
+}
+
 .destination li {
   margin-top: 1.2rem;
 }

@@ -1,15 +1,15 @@
 @media screen {
-  .framed {
+  body {
     scrollbar-color: #595959 transparent;
 
     * {
       scrollbar-width: thin;
     }
+  }
 
-    [data-sound] {
-      min-width: 7ch;
-      text-align: left;
-    }
+  .framed [data-sound] {
+    min-width: 7ch;
+    text-align: left;
   }
 }
 

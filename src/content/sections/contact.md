@@ -5,4 +5,4 @@ layer: keyboard
 channels: true
 ---
 
-Open for any work.
+Available now for full-time, internship or freelance work, remote, hybrid or on-site. I usually reply within a day.
