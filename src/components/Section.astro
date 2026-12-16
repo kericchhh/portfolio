@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content'
 import { render } from 'astro:content'
 
+import { getHome } from '../content/site'
 import Prose from './Prose.astro'
 
 interface Props {
@@ -10,11 +11,12 @@ interface Props {
 
 const { section } = Astro.props
 const { Content } = await render(section)
+const { labels } = await getHome()
 const titleId = `${section.id}-title`
 ---
 
 <section class="destination" id={section.id} aria-labelledby={titleId}>
-  <a href="#top" class="back">← index</a>
+  <a href="#top" class="back">{labels.home}</a>
   <h2 id={titleId} tabindex="-1">{section.data.title}</h2>
   <Prose><Content /></Prose>
 </section>

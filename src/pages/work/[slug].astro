@@ -1,0 +1,77 @@
+---
+import '../../styles/study.css'
+
+import { Image } from 'astro:assets'
+import { render } from 'astro:content'
+
+import CommandBar from '../../components/CommandBar.astro'
+import ProjectStack from '../../components/ProjectStack.astro'
+import { getHome, getSections } from '../../content/site'
+import type { Project } from '../../content/work'
+import { findIcon, getProjects } from '../../content/work'
+import Shell from '../../layouts/Shell.astro'
+import { newTab } from '../../scripts/external-link'
+
+interface Props {
+  project: Project
+  next: Project | undefined
+}
+
+export async function getStaticPaths() {
+  const projects = await getProjects()
+  return projects.map((project, index) => ({
+    params: { slug: project.entry.id },
+    props: {
+      project,
+      next:
+        projects.length > 1
+          ? projects[(index + 1) % projects.length]
+          : undefined,
+    },
+  }))
+}
+
+const { project, next } = Astro.props
+const { name, summary, stack, links, art, entry } = project
+const { name: author, labels } = await getHome()
+const { all } = await getSections()
+const work = all.find(({ data }) => data.page === '/work/')?.data.title
+const linkIcon = (url: string) =>
+  findIcon(new URL(url).hostname.replace(/^www\.|\.\w+$/g, ''))
+const { Content } = await render(entry)
+---
+
+<Shell title={`${name} — ${author}`} description={summary} framed>
+  <nav slot="actions" class="study-actions" aria-label="Project">
+    <a href="/work/">← {work ?? 'Work'}</a>
+    {
+      Object.entries(links).map(([label, url]) => {
+        const icon = linkIcon(url)
+        return (
+          <a href={url} target={newTab(url)}>
+            {icon && <img width="18" height="18" alt="" src={icon} />}
+            {label}
+          </a>
+        )
+      })
+    }
+  </nav>
+  <main class="study" tabindex="-1" aria-labelledby="study-title">
+    <article>
+      <div class="study-intro">
+        <h1 id="study-title">{name}</h1>
+        {stack.length > 0 && <ProjectStack stack={stack} />}
+        <Image class="study-art" src={art} width={900} alt="" loading="eager" />
+      </div>
+      <Content />
+      {next && <a href={next.page}>{`${labels.next} ${next.name}`}</a>}
+    </article>
+    <CommandBar />
+  </main>
+</Shell>
+
+<script>
+  import { initReadingPage } from '../../scripts/reading-page'
+
+  initReadingPage('.study', '/work/')
+</script>

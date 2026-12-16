@@ -2,7 +2,6 @@
 title: Karim Kerimbekov — CV
 description: CV of Karim Kerimbekov, software engineer based in Kraków. Work experience, projects, technical skills and education.
 email: karim.k2203@gmail.com
-file: karim-kerimbekov-cv.pdf
 ---
 
 ## Work Experience

@@ -1,3 +1,4 @@
+---
 title: Karim Kerimbekov — Software Engineer
 description: Karim Kerimbekov, software engineer based in Kraków. Selected projects, experience and contact.
 
@@ -18,3 +19,9 @@ profiles:
   - name: linkedin
     alias: li
     url: https://www.linkedin.com/in/karim-kerimbekov-b08807342/
+
+labels:
+  home: ← index
+  next: Next project →
+  download: download cv ↓
+---

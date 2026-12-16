@@ -186,3 +186,24 @@ main {
     width: min(100%, 33svh);
   }
 }
+
+footer a[style] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+
+  &::before {
+    content: '';
+    width: 1.1em;
+    height: 1.1em;
+    background: currentcolor;
+    mask: var(--icon) center / contain no-repeat;
+  }
+}
+
+@media (forced-colors: active) {
+  footer a[style]::before {
+    forced-color-adjust: none;
+    background: linktext;
+  }
+}

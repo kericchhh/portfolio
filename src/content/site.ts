@@ -1,9 +1,15 @@
-import { existsSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
 
 import type { CollectionEntry } from 'astro:content'
 import { getCollection, getEntry } from 'astro:content'
 
+import { assertLinks } from './links'
+import { byOrder } from './order'
+import { getProjects } from './work'
+
 type Section = CollectionEntry<'sections'>
+
+type Cv = Readonly<{ entry: CollectionEntry<'cv'>; file: string | undefined }>
 
 export const cvPage = '/cv/'
 
@@ -47,35 +53,40 @@ function assertUnique(names: string[]): void {
   }
 }
 
-function assertLinks(sections: Section[]): void {
-  const targets = new Set(['top', ...sections.map(({ id }) => id)])
+function assertFootnotes(sections: Section[]): void {
   for (const { id, rendered } of sections) {
-    const html = rendered?.html ?? ''
-    if (html.includes('data-footnote'))
+    if (rendered?.html.includes('data-footnote'))
       throw new Error(`Footnotes are not supported in sections/${id}.md`)
-    for (const [, target = ''] of html.matchAll(/href="#([^"]*)"/g)) {
-      if (!targets.has(target))
-        throw new Error(`sections/${id}.md links to missing section #${target}`)
-    }
   }
+}
+
+function findCvFile(): string | undefined {
+  const files = readdirSync('public').filter((name) => /\.pdf$/i.test(name))
+  if (files.length > 1)
+    throw new Error(`Keep only your CV in public. Found ${files.join(', ')}`)
+  return files[0] && `/${encodeURIComponent(files[0])}`
 }
 
 export async function getHome(): Promise<CollectionEntry<'home'>['data']> {
   const entry = await getEntry('home', 'home')
-  if (!entry) throw new Error('src/content/home.yaml is missing')
+  if (!entry) throw new Error('src/content/home.md is missing')
   return entry.data
 }
 
-export async function getCv(): Promise<{
-  entry: CollectionEntry<'cv'>
-  file: string
-}> {
-  const entry = await getEntry('cv', 'cv')
-  if (!entry) throw new Error('src/content/cv.md is missing')
-  const { file } = entry.data
-  if (!existsSync(`public/${file}`))
-    throw new Error(`Put your CV at public/${file}`)
-  return { entry, file: `/${file}` }
+export async function getCv(): Promise<Cv | undefined> {
+  const [entry] = await getCollection('cv')
+  return entry && { entry, file: findCvFile() }
+}
+
+async function assertContent(all: Section[], cv?: Cv): Promise<void> {
+  const projects = await getProjects()
+  assertFootnotes(all)
+  assertLinks([
+    { path: '/', entries: all },
+    { path: '/work/', entries: [] },
+    ...projects.map(({ page, entry }) => ({ path: page, entries: [entry] })),
+    ...(cv ? [{ path: cvPage, entries: [cv.entry] }] : []),
+  ])
 }
 
 export async function getSections(): Promise<{
@@ -84,17 +95,16 @@ export async function getSections(): Promise<{
 }> {
   assertFiles()
   const { profiles } = await getHome()
-  const position = ({ data }: Section) => data.order ?? Infinity
   const entries = await getCollection('sections')
   const listed = entries
     .filter(({ data }) => data.order !== undefined)
-    .sort((a, b) => position(a) - position(b) || a.id.localeCompare(b.id))
+    .sort(byOrder)
   const hidden = entries.filter(({ data }) => data.order === undefined)
   const all = [...listed, ...hidden]
   assertUnique([
     ...all.map(({ id }) => id),
     ...profiles.flatMap(({ name, alias }) => (alias ? [name, alias] : [name])),
   ])
-  assertLinks(all)
+  await assertContent(all, await getCv())
   return { all, listed }
 }

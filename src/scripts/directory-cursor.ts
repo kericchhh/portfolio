@@ -4,6 +4,7 @@ export type Cursor = Readonly<{
   focus: () => void
   captureHover: (enabled: boolean) => void
   move: (step: number) => void
+  open: () => void
 }>
 
 const findLink = (links: HTMLAnchorElement[], target: EventTarget | null) =>
@@ -14,10 +15,10 @@ function followPointer(
   link: HTMLAnchorElement,
   capturing: boolean,
 ): void {
-  const { activeElement, body } = document
+  const { activeElement } = document
   if (activeElement === link) return
-  const canTake = capturing && activeElement === body
-  if (!canTake && !directory.contains(activeElement)) return
+  const isIdle = capturing && activeElement?.contains(directory)
+  if (!isIdle && !directory.contains(activeElement)) return
   link.focus({ preventScroll: true })
 }
 
@@ -28,7 +29,7 @@ export function createCursor(directory: HTMLElement): Cursor {
 
   const select = (target: EventTarget | null) => {
     const link = findLink(links, target)
-    if (!link || link === current) return
+    if (!link || link.dataset.current !== undefined) return
     current?.removeAttribute('data-current')
     link.dataset.current = ''
     current = link
@@ -55,6 +56,9 @@ export function createCursor(directory: HTMLElement): Cursor {
       const index = links.findIndex((link) => link === current) + step
       select(links[Math.max(0, Math.min(index, links.length - 1))] ?? null)
       focus()
+    },
+    open() {
+      current?.click()
     },
   }
 }

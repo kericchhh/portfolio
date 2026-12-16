@@ -1,0 +1,38 @@
+@media screen {
+  .framed {
+    scrollbar-color: #595959 transparent;
+
+    * {
+      scrollbar-width: thin;
+    }
+
+    [data-sound] {
+      min-width: 7ch;
+      text-align: left;
+    }
+  }
+}
+
+@media screen and (height > 480px) {
+  .framed {
+    height: 100svh;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: clip;
+
+    > :is(.work, .study) {
+      overflow-y: auto;
+    }
+  }
+}
+
+@media screen and (height > 480px) and (width > 760px) {
+  .framed > :is(header, footer) {
+    padding-block: clamp(8px, 12svh - 68px, 48px);
+  }
+}
+
+@media screen and (width <= 760px) {
+  .framed > :is(header, footer) {
+    padding-block: 8px;
+  }
+}

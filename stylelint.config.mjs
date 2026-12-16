@@ -18,6 +18,10 @@ export default {
   rules: {
     [ruleName]: true,
     'import-notation': 'string',
+    'selector-pseudo-class-no-unknown': [
+      true,
+      { ignorePseudoClasses: ['global'] },
+    ],
     'at-rule-no-unknown': [
       true,
       {

@@ -66,5 +66,18 @@ export default defineConfig(
       complexity: ['error', 10],
     },
   },
+  {
+    files: ['tests/site/**'],
+    languageOptions: {
+      globals: {
+        URL: 'readonly',
+        document: 'readonly',
+        getComputedStyle: 'readonly',
+        innerHeight: 'readonly',
+        localStorage: 'readonly',
+        process: 'readonly',
+      },
+    },
+  },
   { files: ['**/*.astro'], rules: { 'max-lines': ['error', 250] } },
 )

@@ -6,18 +6,26 @@ import { render } from 'astro:content'
 import Prompt from '../components/Prompt.astro'
 import { getCv, getHome } from '../content/site'
 import Shell from '../layouts/Shell.astro'
+import { newTab } from '../scripts/external-link'
 
-const { name, role, profiles } = await getHome()
-const { entry, file } = await getCv()
+export async function getStaticPaths() {
+  const cv = await getCv()
+  return cv ? [{ params: { cv: 'cv' }, props: cv }] : []
+}
+
+type Props = NonNullable<Awaited<ReturnType<typeof getCv>>>
+
+const { name, role, profiles, labels } = await getHome()
+const { entry, file } = Astro.props
 const { title, description, email } = entry.data
 const { Content, headings } = await render(entry)
 const parts = headings.filter(({ depth }) => depth === 2)
 ---
 
-<Shell title={title} description={description}>
+<Shell title={title} description={description} framed>
   <main class="cv">
     <div class="cv-rail">
-      <a href="/" class="cv-back">← index</a>
+      <a href="/" class="cv-back">{labels.home}</a>
       <div class="identity">
         <h1>{name}</h1><p>{role}</p>
       </div>
@@ -25,7 +33,9 @@ const parts = headings.filter(({ depth }) => depth === 2)
         <a href={`mailto:${email}`}>{email}</a>
         {
           profiles.map(({ url }) => (
-            <a href={url}>{url.replace(/^https:\/\/(www\.)?|\/$/g, '')}</a>
+            <a href={url} target={newTab(url)}>
+              {url.replace(/^https:\/\/(www\.)?|\/$/g, '')}
+            </a>
           ))
         }
       </address>
@@ -41,7 +51,13 @@ const parts = headings.filter(({ depth }) => depth === 2)
           ))
         }
       </nav>
-      <a href={file} class="cv-download" download>download cv ↓</a>
+      {
+        file && (
+          <a href={file} class="cv-download" download>
+            {labels.download}
+          </a>
+        )
+      }
       <Prompt />
     </div>
     <article class="cv-body" tabindex="-1" aria-label="CV">
@@ -51,7 +67,7 @@ const parts = headings.filter(({ depth }) => depth === 2)
 </Shell>
 
 <script>
-  import { initCv } from '../scripts/cv'
+  import { initReadingPage } from '../scripts/reading-page'
 
-  initCv()
+  initReadingPage('.cv-body', '/')
 </script>

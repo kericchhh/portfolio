@@ -5,12 +5,19 @@ import { defineCollection } from 'astro:content'
 import { layers } from './scripts/assembly-parts'
 
 const text = z.string().trim().min(1)
+const blank = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => value ?? undefined, schema)
 const command = z
   .string()
   .regex(
     /^[a-z][a-z0-9-]*$/,
     'Start with a letter. Use lowercase letters, digits and hyphens',
   )
+
+const webAddress = z.url({
+  protocol: /^https?$/,
+  error: 'Use a full https:// address',
+})
 
 const isTimeZone = (timeZone: string): boolean => {
   try {
@@ -21,7 +28,7 @@ const isTimeZone = (timeZone: string): boolean => {
 }
 
 const home = defineCollection({
-  loader: glob({ base: './src/content', pattern: 'home.yaml' }),
+  loader: glob({ base: './src/content', pattern: 'home.md' }),
   schema: z.strictObject({
     title: text,
     description: text,
@@ -33,15 +40,20 @@ const home = defineCollection({
     promptHint: text,
     location: text,
     timeZone: text.refine(isTimeZone, 'Use a time zone such as Europe/Warsaw'),
-    profiles: z.array(
-      z.strictObject({
-        name: command,
-        alias: command.optional(),
-        url: z.url({
-          protocol: /^(?:https?|mailto)$/,
-          error: 'Use a full https:// or mailto: address',
-        }),
-      }),
+    labels: z.strictObject({ home: text, next: text, download: text }),
+    profiles: blank(
+      z
+        .array(
+          z.strictObject({
+            name: command,
+            alias: command.optional(),
+            url: z.url({
+              protocol: /^(?:https?|mailto)$/,
+              error: 'Use a full https:// or mailto: address',
+            }),
+          }),
+        )
+        .default([]),
     ),
   }),
 })
@@ -50,8 +62,26 @@ const sections = defineCollection({
   loader: glob({ base: './src/content/sections', pattern: '*.md' }),
   schema: z.strictObject({
     title: text,
-    order: z.number().optional(),
-    layer: z.enum(layers).optional(),
+    description: blank(text.optional()),
+    order: blank(z.number().optional()),
+    layer: blank(z.enum(layers).optional()),
+    page: blank(
+      z
+        .string()
+        .regex(/^\/(?:[a-z0-9-]+\/)+$/, 'Use a local address such as /work/')
+        .optional(),
+    ),
+  }),
+})
+
+const projects = defineCollection({
+  loader: glob({ base: './src/content/projects', pattern: '*.md' }),
+  schema: z.strictObject({
+    name: text,
+    order: blank(z.number().optional()),
+    summary: text,
+    stack: blank(z.array(text).default([])),
+    links: blank(z.record(text, webAddress).default({})),
   }),
 })
 
@@ -61,8 +91,7 @@ const cv = defineCollection({
     title: text,
     description: text,
     email: z.email(),
-    file: z.string().regex(/^[\w-]+\.pdf$/, 'Use a file name such as cv.pdf'),
   }),
 })
 
-export const collections = { home, sections, cv }
+export const collections = { home, sections, projects, cv }

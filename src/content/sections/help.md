@@ -9,7 +9,7 @@ title: Help
 - **`Enter`**\
   Open
 - **`Esc`**\
-  Back to index
+  Go up one level
 - **`/`**\
   Focus the prompt
 - _`vim:off` or `vim`_\
@@ -26,7 +26,7 @@ title: Help
 - **`l`**\
   Focus the model
 - **`h`**\
-  Leave the model, or go back to index
+  Leave the model, or go up one level
 - **`:`**\
   Focus the prompt
 - **`Esc`**\
@@ -39,7 +39,7 @@ title: Help
 - _`work` or `cd work`_\
   Open a section
 - _`cd ..`_\
-  Back to index
+  Go up one level
 - _`github`, `linkedin`_\
   Open a profile
 - _`cv`_\

@@ -5,6 +5,7 @@ export type Panels = Readonly<{
   current: () => HTMLElement | null
   focus: () => void
   open: (id: string) => void
+  up: () => void
   close: () => void
 }>
 
@@ -54,6 +55,9 @@ const currentPanel = () => findPanel(location.hash.slice(1))
 export function createPanels(input: HTMLInputElement): Panels {
   const navigator = createNavigator()
   let opener: Element | null = null
+  const close = () => {
+    if (currentPanel()) navigator.go('')
+  }
 
   window.addEventListener('hashchange', ({ oldURL }) => {
     navigator.settle()
@@ -84,8 +88,7 @@ export function createPanels(input: HTMLInputElement): Panels {
       opener = document.activeElement
       navigator.go(id)
     },
-    close() {
-      if (currentPanel()) navigator.go('')
-    },
+    up: close,
+    close,
   }
 }

@@ -1,0 +1,51 @@
+---
+import '../../styles/work.css'
+
+import { Image } from 'astro:assets'
+
+import CommandBar from '../../components/CommandBar.astro'
+import ProjectStack from '../../components/ProjectStack.astro'
+import { getHome, getSections } from '../../content/site'
+import { getProjects } from '../../content/work'
+import Shell from '../../layouts/Shell.astro'
+
+const { name: author, labels, description: fallback } = await getHome()
+const { all } = await getSections()
+const section = all.find(({ data }) => data.page === '/work/')?.data
+const { title = 'Work', description = fallback } = section ?? {}
+const projects = await getProjects()
+---
+
+<Shell title={`${title} — ${author}`} description={description} framed>
+  <main class="work" tabindex="-1" aria-labelledby="work-title">
+    <section class="projects">
+      <a class="work-back" href="/">{labels.home}</a>
+      <h1 id="work-title">{title}</h1>
+      <div class="project-list">
+        {
+          projects.map(({ page, name, summary, stack, art }, index) => (
+            <a class="project" href={page}>
+              <span class="project-name">{name}</span>
+              <span class="project-summary">{summary}</span>
+              {stack.length > 0 && <ProjectStack stack={stack} />}
+              <Image
+                class="project-art"
+                src={art}
+                width={900}
+                alt=""
+                loading={index === 0 ? 'eager' : 'lazy'}
+              />
+            </a>
+          ))
+        }
+      </div>
+    </section>
+    <CommandBar />
+  </main>
+</Shell>
+
+<script>
+  import { initWorkList } from '../../scripts/work-list'
+
+  initWorkList()
+</script>

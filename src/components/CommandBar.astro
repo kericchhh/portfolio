@@ -1,0 +1,31 @@
+---
+import Prompt from './Prompt.astro'
+---
+
+<div class="command-bar"><Prompt /></div>
+
+<style>
+  .command-bar {
+    position: fixed;
+    inset: auto var(--edge) 10svh;
+    z-index: 3;
+    background: var(--bg);
+    padding: 1rem;
+    border: 1px solid #373737;
+  }
+
+  .command-bar:not(:focus-within) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
+  .command-bar :global(.prompt) {
+    animation: none;
+  }
+
+  @media print {
+    .command-bar {
+      display: none;
+    }
+  }
+</style>

@@ -1,10 +1,17 @@
 import type { Panels } from './directory-panels'
+import { newTab } from './external-link'
 import { hasModifier } from './keyboard-target'
 import type { PromptElements } from './prompt-elements'
 import type { Result } from './terminal'
 import { createHistory, createTerminal } from './terminal'
 import { readTerminalData } from './terminal-data'
 import type { VimMode } from './vim-mode'
+
+function visit(url: string): void {
+  const target = newTab(url)
+  if (target) window.open(url, target, 'noopener')
+  else location.assign(url)
+}
 
 function download(url: string): void {
   const link = document.createElement('a')
@@ -13,12 +20,14 @@ function download(url: string): void {
   link.click()
 }
 
+export type PromptPanels = Pick<Panels, 'current' | 'open' | 'up' | 'close'>
+
 type ReadKey = (key: string) => string | undefined
 
 function bindPromptKeys(
   input: HTMLInputElement,
   readKey: ReadKey,
-  panels: Panels,
+  panels: PromptPanels,
   vim: VimMode,
 ): void {
   const leave = () => {
@@ -41,7 +50,7 @@ function bindPromptKeys(
 
 export function bindPrompt(
   { form, input, output }: PromptElements,
-  panels: Panels,
+  panels: PromptPanels,
   vim: VimMode,
 ): void {
   const history = createHistory()
@@ -57,7 +66,8 @@ export function bindPrompt(
     output.textContent = result.type === 'print' ? result.text : ''
     if (result.type === 'open') panels.open(result.target)
     if (result.type === 'index') panels.close()
-    if (result.type === 'visit') location.assign(result.url)
+    if (result.type === 'up') panels.up()
+    if (result.type === 'visit') visit(result.url)
     if (result.type === 'download') download(result.url)
     if (result.type === 'vim') vim.toggle()
   }

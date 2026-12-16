@@ -3,14 +3,20 @@ import { cvPage, getCv, getHome, getSections } from '../content/site'
 
 const { promptHint } = await getHome()
 const { listed } = await getSections()
-const { file } = await getCv()
+const cv = await getCv()
+const pages = [
+  ...listed.flatMap(({ id, data: { page } }) => (page ? [[id, page]] : [])),
+  ...(cv ? [['cv', cvPage]] : []),
+]
 ---
 
 <form
   class="prompt"
-  data-sections={listed.map(({ id }) => id).join(' ')}
-  data-cv-page={cvPage}
-  data-cv-file={file}
+  data-sections={[...listed.map(({ id }) => id), ...(cv ? ['cv'] : [])].join(
+    ' ',
+  )}
+  data-pages={pages.map((page) => page.join('=')).join(' ')}
+  data-cv-file={cv?.file}
 >
   <label for="command">~ $</label>
   <input

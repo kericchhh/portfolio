@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" width="900" height="720">
+<defs><pattern id="grid" width="87" height="42" patternUnits="userSpaceOnUse"><path d="M0 0L87 42M0 42L87 0" fill="none" stroke="#262626"/></pattern><radialGradient id="fade"><stop stop-color="#0d0d0d" stop-opacity="0"/><stop offset="1" stop-color="#090909"/></radialGradient></defs>
+<path fill="#101010" d="M0 0H900V720H0Z"/><path fill="url(#grid)" d="M0 0H900V720H0Z"/><path fill="url(#fade)" d="M0 0H900V720H0Z"/>
+<path stroke="#888" d="M20 28h16m-8-8v16M864 28h16m-8-8v16M20 692h16m-8-8v16M864 692h16m-8-8v16"/>
+<g stroke="#0a0a0b" stroke-width=".8" stroke-linejoin="round">
+<polygon fill="#242628" points="91.6,450.0 450.0,623.0 450.0,603.0 91.6,430.0"/>
+<polygon fill="#111315" points="808.4,450.0 450.0,623.0 450.0,603.0 808.4,430.0"/>
+<polygon fill="#444749" points="450.0,257.0 808.4,430.0 450.0,603.0 91.6,430.0"/>
+<polygon fill="#111214" points="105.5,430.0 450.0,596.3 450.0,588.3 105.5,422.0"/>
+<polygon fill="#090a0b" points="794.5,430.0 450.0,596.3 450.0,588.3 794.5,422.0"/>
+<polygon fill="#222426" points="450.0,255.7 794.5,422.0 450.0,588.3 105.5,422.0"/>
+<polygon fill="#242628" points="91.6,422.0 450.0,595.0 450.0,575.0 91.6,402.0"/>
+<polygon fill="#111315" points="808.4,422.0 450.0,595.0 450.0,575.0 808.4,402.0"/>
+<polygon fill="#444749" points="450.0,229.0 808.4,402.0 450.0,575.0 91.6,402.0"/>
+</g>
+</svg>

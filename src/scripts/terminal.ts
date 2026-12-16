@@ -3,12 +3,14 @@ export type Profile = Readonly<{ name: string; url: string; alias?: string }>
 export type TerminalData = Readonly<{
   sections: readonly string[]
   profiles: readonly Profile[]
-  cv?: Readonly<{ page: string; file: string }>
+  pages?: ReadonlyMap<string, string>
+  cvFile?: string
 }>
 
 export type Result =
   | { type: 'open'; target: string }
   | { type: 'index' }
+  | { type: 'up' }
   | { type: 'vim' }
   | { type: 'visit'; url: string }
   | { type: 'download'; url: string }
@@ -21,36 +23,40 @@ type Terminal = Readonly<{
 
 const print = (text: string): Result => ({ type: 'print', text })
 
-function createCommands({ sections, profiles, cv }: TerminalData) {
+function destination(target: string, { pages }: TerminalData): Result {
+  const url = pages?.get(target)
+  return url ? { type: 'visit', url } : { type: 'open', target }
+}
+
+function createCommands(data: TerminalData) {
+  const { sections, profiles, cvFile } = data
   const commands = new Map<string, Result>()
-  for (const target of sections) commands.set(target, { type: 'open', target })
+  for (const target of sections) commands.set(target, destination(target, data))
   for (const { name, alias, url } of profiles) {
     commands.set(name, { type: 'visit', url })
     if (alias) commands.set(alias, { type: 'visit', url })
   }
-  if (cv) {
-    for (const name of ['cv', 'resume'])
-      commands.set(name, { type: 'visit', url: cv.page })
+  if (sections.includes('cv')) commands.set('resume', destination('cv', data))
+  if (cvFile) {
     for (const name of ['download', 'download cv', 'download resume'])
-      commands.set(name, { type: 'download', url: cv.file })
+      commands.set(name, { type: 'download', url: cvFile })
   }
-  const listed = cv ? [...sections, 'cv'] : sections
   commands.set('help', { type: 'open', target: 'help' })
   commands.set('?', { type: 'open', target: 'help' })
-  commands.set('ls', print(listed.map((name) => `${name}/`).join(' ')))
+  commands.set('ls', print(sections.map((name) => `${name}/`).join(' ')))
   commands.set('vim', { type: 'vim' })
   commands.set('clear', print(''))
   return commands
 }
 
-function changeDirectory(path: string, { sections, cv }: TerminalData): Result {
+function changeDirectory(path: string, data: TerminalData): Result {
+  if (/^\.\.\/?$/.test(path)) return { type: 'up' }
   const name = path
     .toLowerCase()
     .replace(/^(?:~|\.{1,2})?\//, '')
     .replace(/\/$/, '')
   if (['', '~', '..'].includes(name)) return { type: 'index' }
-  if (cv && name === 'cv') return { type: 'visit', url: cv.page }
-  if (sections.includes(name)) return { type: 'open', target: name }
+  if (data.sections.includes(name)) return destination(name, data)
   return print(`cd: no such directory: ${path}`)
 }
 
@@ -69,13 +75,14 @@ function completeFrom(names: string[], line: string): string | undefined {
 }
 
 export function createTerminal(data: TerminalData): Terminal {
-  const { sections, profiles, cv } = data
+  const { sections, profiles, cvFile } = data
   const commands = createCommands(data)
   const completions = [
     ...sections,
     ...sections.map((name) => `cd ${name}`),
     ...profiles.map(({ name }) => name),
-    ...(cv ? ['cv', 'cd cv', 'resume', 'download cv'] : []),
+    ...(sections.includes('cv') ? ['resume'] : []),
+    ...(cvFile ? ['download cv'] : []),
     'help',
     'ls',
     'clear',

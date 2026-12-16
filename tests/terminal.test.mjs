@@ -4,7 +4,11 @@ import { test } from 'node:test'
 import { createTerminal } from '../src/scripts/terminal.ts'
 
 const mastodon = 'https://social.example/@someone'
-const cv = { page: '/cv/', file: '/someone-cv.pdf' }
+const pages = new Map([
+  ['work', '/work/'],
+  ['cv', '/cv/'],
+])
+const cvFile = '/someone-cv.pdf'
 
 function setup(extra = {}) {
   return createTerminal({
@@ -34,6 +38,21 @@ test('only supplied sections can be listed, opened and completed', () => {
   assert.equal(complete('w'), undefined)
 })
 
+test('sections with their own page are visited', () => {
+  const { execute } = setup({ sections: ['work'], pages })
+  for (const line of ['work', 'cd work/']) {
+    assert.deepEqual(execute(line), { type: 'visit', url: '/work/' }, line)
+  }
+})
+
+test('cd .. goes up while cd and cd ~ return to the index', () => {
+  const { execute } = setup()
+  for (const line of ['cd ..', 'cd ../'])
+    assert.deepEqual(execute(line), { type: 'up' }, line)
+  for (const line of ['cd', 'cd ~', 'cd /'])
+    assert.deepEqual(execute(line), { type: 'index' }, line)
+})
+
 test('supplied profiles can be visited by name or alias', () => {
   const { complete, execute } = setup()
   const visit = { type: 'visit', url: mastodon }
@@ -44,9 +63,10 @@ test('supplied profiles can be visited by name or alias', () => {
 })
 
 test('a supplied CV can be listed, visited and completed', () => {
-  const { complete, execute } = setup({ cv })
+  const sections = ['notes', 'talks', 'cv']
+  const { complete, execute } = setup({ sections, pages })
   for (const line of ['cv', 'resume', 'cd cv']) {
-    assert.deepEqual(execute(line), { type: 'visit', url: cv.page }, line)
+    assert.deepEqual(execute(line), { type: 'visit', url: '/cv/' }, line)
   }
   assert.deepEqual(execute('ls'), { type: 'print', text: 'notes/ talks/ cv/' })
   assert.equal(complete('cv'), undefined)
@@ -55,9 +75,9 @@ test('a supplied CV can be listed, visited and completed', () => {
 })
 
 test('a supplied CV can be downloaded', () => {
-  const { complete, execute } = setup({ cv })
+  const { complete, execute } = setup({ cvFile })
   for (const line of ['download cv', 'download resume', 'download']) {
-    assert.deepEqual(execute(line), { type: 'download', url: cv.file }, line)
+    assert.deepEqual(execute(line), { type: 'download', url: cvFile }, line)
   }
   assert.equal(complete('d'), 'download cv')
   assert.equal(setup().execute('download cv').type, 'print')

@@ -1,5 +1,5 @@
 ---
-import { cvPage, getHome, getSections } from '../content/site'
+import { cvPage, getCv, getHome, getSections } from '../content/site'
 import type { Layer } from '../scripts/assembly-parts'
 import Prompt from './Prompt.astro'
 import Section from './Section.astro'
@@ -7,6 +7,7 @@ import Section from './Section.astro'
 const cvLayer: Layer = 'slot'
 const { listing } = await getHome()
 const { all, listed } = await getSections()
+const cv = await getCv()
 const number = (index: number) => String(index).padStart(2, '0')
 ---
 
@@ -15,7 +16,7 @@ const number = (index: number) => String(index).padStart(2, '0')
   {
     listed.map(({ id, data }, index) => (
       <a
-        href={`#${id}`}
+        href={data.page ?? `#${id}`}
         data-section={id}
         data-layer={data.layer}
         data-current={index === 0 ? '' : undefined}
@@ -25,9 +26,13 @@ const number = (index: number) => String(index).padStart(2, '0')
       </a>
     ))
   }
-  <a href={cvPage} data-section="cv" data-layer={cvLayer}>
-    <span aria-hidden="true">{number(listed.length + 1)}</span>cv/
-  </a>
+  {
+    cv && (
+      <a href={cvPage} data-section="cv" data-layer={cvLayer}>
+        <span aria-hidden="true">{number(listed.length + 1)}</span>cv/
+      </a>
+    )
+  }
 </nav>
 
 <Prompt />

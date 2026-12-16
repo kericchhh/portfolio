@@ -1,0 +1,86 @@
+@import './study-actions.css';
+
+.study {
+  display: block;
+  padding: 1rem var(--edge);
+  overflow-wrap: anywhere;
+}
+
+.study:focus-visible {
+  outline: none;
+}
+
+.study article {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-bottom: 10svh;
+}
+
+.study-intro {
+  --stack-size: clamp(14px, 1.15vw, 18px);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36%;
+  grid-template-rows: 1fr 1fr;
+  column-gap: 4%;
+  justify-items: start;
+  padding-bottom: 0.5rem;
+}
+
+.study h1 {
+  align-self: end;
+  margin-bottom: 0.3em;
+  font:
+    330 clamp(48px, 6vw, 110px)/1 Inter,
+    sans-serif;
+  letter-spacing: -0.07em;
+  color: #eee;
+}
+
+.study-art {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: contain;
+}
+
+.study h2 {
+  font:
+    400 clamp(24px, 2.3vw, 40px)/1.2 Inter,
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin: 1.6em 0 0.5em;
+}
+
+.study article > p {
+  max-width: 66ch;
+  font:
+    380 clamp(17px, 1.35vw, 22px)/1.6 Inter,
+    sans-serif;
+  margin-bottom: 1.2em;
+}
+
+.study article a {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-color: #777;
+}
+
+.study article > a {
+  display: inline-block;
+  margin: 0.6em 1.5em 0.6em 0;
+}
+
+@media (width <= 760px) {
+  .study-intro {
+    display: block;
+  }
+
+  .study-art {
+    max-height: 32svh;
+    object-fit: contain;
+    margin-top: 1.5rem;
+    background: #090909;
+  }
+}

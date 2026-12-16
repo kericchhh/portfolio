@@ -1,0 +1,54 @@
+---
+import { findIcon } from '../content/work'
+
+interface Props {
+  stack: string[]
+}
+
+const { stack } = Astro.props
+---
+
+<span class="project-stack">
+  {
+    stack.map((name) => {
+      const icon = findIcon(name)
+      return (
+        <span class="tech">
+          {icon && <img width="18" height="18" alt="" src={icon} />}
+          {name}
+        </span>
+      )
+    })
+  }
+</span>
+
+<style>
+  .project-stack {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45em 1em;
+    align-self: start;
+    color: var(--detail, var(--muted));
+    font-size: var(--stack-size, clamp(13px, 0.97vw, 16px));
+  }
+
+  .tech {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+
+  img {
+    width: 1.12em;
+    height: 1.12em;
+    filter: invert(1);
+    opacity: 0.85;
+  }
+
+  @media print, (forced-colors: active) and (prefers-color-scheme: light) {
+    img {
+      filter: none;
+    }
+  }
+</style>

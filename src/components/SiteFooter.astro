@@ -1,14 +1,26 @@
 ---
 import { getHome } from '../content/site'
+import { findIcon } from '../content/work'
+import { newTab } from '../scripts/external-link'
 
 const { profiles, location, timeZone } = await getHome()
+const iconStyle = (name: string) => {
+  const icon = findIcon(name)
+  return icon && `--icon: url('${icon}')`
+}
 ---
 
 <footer>
   <div>
     {
       profiles.map(({ name, alias, url }) => (
-        <a href={url} data-profile={name} data-alias={alias}>
+        <a
+          href={url}
+          target={newTab(url)}
+          style={iconStyle(name)}
+          data-profile={name}
+          data-alias={alias}
+        >
           {name} ↗
         </a>
       ))

@@ -17,7 +17,10 @@ Use Node.js 24 and Bun 1.3.13. Run `bun install --frozen-lockfile` to install de
 | `bun run format:check` | Verify formatting                               |
 | `bun run typecheck`    | Run Astro and TypeScript diagnostics            |
 | `bun run test`         | Run the Node.js test suite                      |
+| `bun run test:site`    | Build sample content and test it in Chrome      |
 | `bun run check`        | Verify formatting, types, lint, tests and build |
+
+Site tests in `tests/site` build temporary copies with sample content, so changing yours never breaks them. They drive Google Chrome through `playwright-core`, which downloads no browser. Chrome must be installed, as it is on GitHub’s Ubuntu runners.
 
 Husky checks staged files before commits. GitHub Actions runs the complete check on pushes and pull requests. ESLint skips `no-unsafe-return` in `.astro` files because Astro types template elements as `any`. Keep prettier-plugin-astro pinned until a replacement also sorts Tailwind classes in Astro templates.
 
@@ -31,13 +34,54 @@ For Vercel, use the Astro preset with Node.js 24, `bun run build` and output dir
 
 ## Edit content
 
-All portfolio content lives in `src/content`. Labels for controls, such as `inspect` and `snd:off`, stay in the code that operates them. The development server updates as you save. Rebuild to update the production site.
+All content is Markdown in `src/content`. Fields between the `---` lines hold titles and settings, and the text below them is the page body. The development server updates as you save. Rebuild to update the production site.
 
-| To change                                                                  | Edit                                     |
-| -------------------------------------------------------------------------- | ---------------------------------------- |
-| Name, role, page title, location, time zone, prompt hint and profile links | `src/content/home.yaml`                  |
-| The CV page                                                                | `src/content/cv.md`                      |
-| Work, Experience, About, Contact or Help                                   | The matching `src/content/sections` file |
+| To change                                                                | Do this                                                             |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Name, role, location, time zone, profile links or link and button labels | Edit `src/content/home.md`                                          |
+| A project                                                                | Add, edit or delete its file in `src/content/projects`              |
+| A homepage section                                                       | Add, edit or delete its file in `src/content/sections`              |
+| The CV page                                                              | Edit `src/content/cv.md`, or delete it and the PDF to remove the CV |
+| The CV PDF                                                               | Replace the PDF in `public`, or delete it to remove the download    |
+| An icon                                                                  | Add or delete an SVG in `public/tech`                               |
+
+When you delete something, also remove links to it from your other text. The build stops and names the file if a link leads nowhere. Text tied to controls, such as `vim:off`, `inspect` and prompt error messages, stays in the code that operates them.
+
+Run `bun run format` before committing, because the commit check also covers Markdown formatting.
+
+### Projects
+
+Create a file such as `src/content/projects/my-project.md`. Only `name` and `summary` are required.
+
+```md
+---
+name: My Project
+summary: One line for the project list.
+order: 4
+stack: [Go, React]
+links:
+  View on GitHub: https://github.com/someone/my-project
+  Live demo: https://example.com
+---
+
+## What it does
+
+Write the case study here.
+```
+
+The file name becomes the address, `/work/my-project/`. Start headings at `##`. Projects without an `order` come last, sorted by file name.
+
+For artwork, put an image with the same name beside the file, such as `my-project.svg` or `my-project.png`. SVG, PNG, JPEG, WebP and AVIF work. Other shapes than 5:4 are shown whole with space around them. Without one, the project shows a blank plinth. To remove a project, delete its Markdown file and image.
+
+Stack labels, profiles and project links show an icon when `public/tech` has a matching SVG, and plain text otherwise. Name the SVG in lowercase with spaces and dots replaced by hyphens, such as `tone-js.svg`. Project links match on the site name, such as `github.svg` for github.com. The brand icons come from [Simple Icons](https://github.com/simple-icons/simple-icons). Canvas 2D, Tone.js and Zustand use custom symbols.
+
+### Work page controls
+
+On Work, Vim mode moves between projects with `j` and `k`. Use `gg` or `G` for the first or last project and `l` or Enter to open it. Inside a case study, the same movement keys scroll the article. Escape works in either mode and goes up one level, as do `cd ..` in the prompt and `h` in Vim mode. Use `/` to open the prompt or `:` in Vim mode.
+
+### Sections
+
+The Work section's `title` and `description` also label the `/work/` page. Its body shows only for older `/#work` links.
 
 Write section bodies in Markdown. Start headings at `###`, because the section title is the page's second level. For a list item with a description, end its first line with `\` and put the description on the next line.
 
@@ -58,6 +102,7 @@ The file name becomes the address (`#notes`), the directory label and the prompt
 - `title` is the section heading.
 - `order` sets the position in the directory. Leave it out to hide the section from the directory. You can still link to it with `[Notes](#notes)`.
 - `layer` is optional. It selects the part of the model that moves and lights up on hover: `blades`, `drawers`, `core`, `keyboard` or `slot`. Without it, only the text on the model's screen changes.
+- `page` is optional. Set a local address such as `/work/` to make the directory and prompt open that page instead of the section.
 
 In `help.md`, write keys as ``**`Esc`**`` to draw keycaps and typed commands as ``_`ls`_`` to show plain text.
 
@@ -68,11 +113,11 @@ Keep `help.md`, because the `[?]` link and `?` shortcut open it. The build stops
 The `/cv/` page and the PDF are separate, so update both when your CV changes.
 
 1. Edit the text, email or page title in `src/content/cv.md`. Sections start with `##` and entries with `###`. Put dates in `_underscores_`.
-2. Replace `public/karim-kerimbekov-cv.pdf` with the new export, keeping the file name. To use another name, change `file` in `src/content/cv.md`.
+2. Delete the old PDF from `public` and drop in the new one. Any file name works, and visitors download it under that name. Keep one PDF there.
 
-Anyone can download the PDF. The current copy has the phone number removed, so leave it out of new exports too. The build stops if the file is missing.
+Anyone can download the PDF. The current copy has the phone number removed, so leave it out of new exports too.
 
-The name, job title and profile links on the page come from `src/content/home.yaml`.
+The name, job title and profile links on the page come from `src/content/home.md`.
 
 | Command          | Action           |
 | ---------------- | ---------------- |

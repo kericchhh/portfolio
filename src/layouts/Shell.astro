@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css'
 import '../styles/directory.css'
+import '../styles/framed.css'
 
 import IndexHeader from '../components/IndexHeader.astro'
 import SiteFooter from '../components/SiteFooter.astro'
@@ -8,9 +9,10 @@ import SiteFooter from '../components/SiteFooter.astro'
 interface Props {
   title: string
   description: string
+  framed?: boolean
 }
 
-const { title, description } = Astro.props
+const { title, description, framed } = Astro.props
 ---
 
 <!doctype html>
@@ -22,8 +24,10 @@ const { title, description } = Astro.props
     <link rel="icon" href="data:," />
     <title>{title}</title>
   </head>
-  <body id="top">
-    <IndexHeader />
+  <body id="top" class:list={{ framed }}>
+    <IndexHeader>
+      <slot name="actions" slot="actions" />
+    </IndexHeader>
     <slot />
     <SiteFooter />
   </body>

@@ -1,12 +1,9 @@
 ---
 title: Work
+description: Selected software projects by Karim Kerimbekov.
 order: 1
 layer: blades
+page: /work/
 ---
 
-- [Aux-Battles](https://github.com/kericchhh/aux-battles)\
-  Two-player song guessing game. Go, React, PostgreSQL.
-- [Piano Roll](https://github.com/kericchhh/PianoRoll)\
-  Piano-roll editor with sampled playback. React, TypeScript.
-- [Empire](https://github.com/kericchhh/empire)\
-  Simulation engine where AI agents play rival empires. Rust, Tauri.
+[View selected projects](/work/)

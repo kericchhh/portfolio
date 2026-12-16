@@ -1,0 +1,51 @@
+.work:focus-visible,
+.project:focus-visible {
+  outline: none;
+}
+
+.work-back:focus-visible {
+  outline: none;
+  color: white;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.35em;
+}
+
+.project:focus-visible .project-name::before {
+  content: '→';
+  color: white;
+}
+
+.project[data-current],
+.project-list:not(:has([data-current])) .project:hover,
+.project-list:not(:has([data-current], .project:hover)) .project:focus {
+  --visible: 1;
+  --lift: translate(0.55rem, -4px);
+  --arrow: translate(2px, -2px);
+  --detail: #d6d6d6;
+
+  color: white;
+}
+
+.project-list:not(:has(.project:is([data-current], :hover, :focus)))
+  .project:first-child {
+  --visible: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project > span,
+  .project-name::after {
+    transition: transform 230ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transform: var(--lift, none);
+  }
+
+  .project-name::after {
+    transform: var(--arrow, none);
+  }
+}
+
+@media (forced-colors: active) {
+  .project:focus-visible,
+  .work-back:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
