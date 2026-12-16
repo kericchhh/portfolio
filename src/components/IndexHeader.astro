@@ -1,5 +1,7 @@
 ---
 import { getHome } from '../content/site'
+import { mutedKey } from '../scripts/sound'
+import { vimKey } from '../scripts/vim-mode'
 
 const { handle, path } = await getHome()
 const help = Astro.url.pathname === '/' ? '#help' : '/#help'
@@ -11,8 +13,34 @@ const help = Astro.url.pathname === '/' ? '#help' : '/#help'
   <div class="utilities">
     <a href={help} aria-label="Keyboard shortcuts">[?]</a>
     <button type="button" aria-pressed="false" data-vim>vim:off</button>
-    <button type="button" aria-pressed="false" data-sound>snd:off</button>
+    <button type="button" aria-pressed="true" data-sound>snd:on</button>
   </div>
+  <script is:inline define:vars={{ vimKey, mutedKey }}>
+    const show = (selector, label, read) => {
+      try {
+        const enabled = read()
+        const toggle = document.querySelector(selector)
+        toggle.ariaPressed = String(enabled)
+        toggle.textContent = `${label}:${enabled ? 'on' : 'off'}`
+      } catch {
+        return
+      }
+    }
+    const restore = () => {
+      show('[data-vim]', 'vim', () => localStorage.getItem(vimKey) === 'on')
+      show(
+        '[data-sound]',
+        'snd',
+        () =>
+          'AudioContext' in window &&
+          sessionStorage.getItem(mutedKey) !== 'true',
+      )
+    }
+    restore()
+    window.addEventListener('pageshow', ({ persisted }) => {
+      if (persisted) restore()
+    })
+  </script>
 </header>
 
 <script>

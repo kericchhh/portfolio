@@ -52,10 +52,31 @@ title: Help
   Open the CV
 - _`download cv`_\
   Save the CV as a PDF
+- **`Ctrl` `Space`**\
+  Browse commands in the prompt
 - **`↑` `↓`**\
-  Command history
+  Select a suggestion or recall history
 - **`Tab`**\
   Complete a command
+- **`Esc`**\
+  Dismiss suggestions and keep typing
+- _`whoami`_\
+  Show my handle
+- _`neofetch`_\
+  Show my profile and site credits
+- _`sound`_\
+  Check the current setting
+- _`sound on` or `sound off`_\
+  Enable or mute sound
+
+### Mainframe on the Index
+
+- _`inspect`_\
+  Focus the model and enable zoom
+- _`expand` or `collapse`_\
+  Separate or reassemble the parts
+- _`reset`_\
+  Restore the opening view
 
 ### Model, while focused
 

@@ -1,0 +1,175 @@
+.prompt {
+  position: relative;
+  order: 3;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0 1ch;
+  align-items: center;
+}
+
+.prompt label,
+.command-line,
+.suggestions {
+  grid-row: 2;
+}
+
+.prompt input {
+  min-width: 0;
+  width: 100%;
+  caret-color: white;
+  padding: 6px 0;
+}
+
+.prompt input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.prompt input:focus::placeholder {
+  color: transparent;
+}
+
+.prompt input:placeholder-shown:not(:focus) {
+  padding-left: 1.2em;
+}
+
+.output {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  grid-area: 1 / 2;
+  color: var(--muted);
+  font-size: max(13px, 0.9em);
+}
+
+.command-line {
+  position: relative;
+  min-width: 0;
+}
+
+.ghost {
+  position: absolute;
+  inset: 6px 0;
+  overflow: hidden;
+  color: var(--muted);
+  white-space: pre;
+  pointer-events: none;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 0.8rem);
+  left: 0;
+  width: min(32rem, 100vw - 2 * var(--edge));
+  border: 1px solid #494949;
+  background: var(--bg);
+  font-size: clamp(13px, 1vw, 15px);
+}
+
+.suggestions:not([hidden]) {
+  display: grid;
+}
+
+#commands {
+  --row: 2.8em;
+
+  max-height: min(5 * var(--row), 40dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+#commands [role='option'] {
+  display: grid;
+  grid-template-columns: 19ch 1fr;
+  align-items: center;
+  min-height: var(--row);
+  padding: 0.35em 1em;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+}
+
+#commands [aria-selected='true'] {
+  border-color: var(--ink);
+  color: white;
+  background: var(--selection);
+}
+
+#commands span + span,
+.command-detail,
+.command-keys {
+  color: #aaa;
+}
+
+#commands span + span,
+.command-detail {
+  font:
+    400 1.05em/1.4 Inter,
+    sans-serif;
+}
+
+.command-detail:not(:empty) {
+  order: -1;
+  padding: 0.65em 1em;
+  border-bottom: 1px solid #373737;
+}
+
+.command-keys {
+  padding: 0.65em 1em;
+  border-top: 1px solid #373737;
+  color: var(--muted);
+}
+
+.command-keys kbd {
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.command-keys kbd + kbd {
+  margin-left: 0.8em;
+}
+
+.command-bar .suggestions {
+  max-width: 100%;
+}
+
+@media (width <= 760px) {
+  .prompt input,
+  .ghost {
+    font-size: 16px;
+  }
+}
+
+@media (width <= 760px), (pointer: coarse) {
+  #commands {
+    --row: 44px;
+
+    max-height: min(4 * var(--row), 36dvh);
+  }
+
+  .command-keys {
+    display: none;
+  }
+}
+
+@media (width <= 480px) {
+  #commands {
+    --row: 52px;
+
+    max-height: min(3 * var(--row), 36dvh);
+  }
+
+  #commands [role='option'] {
+    grid-template-columns: 1fr;
+  }
+}
+
+.command-line:has(:placeholder-shown:not(:focus))::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.54em);
+  width: 0.59em;
+  height: 1.08em;
+  background: #aaa;
+  pointer-events: none;
+}

@@ -3,8 +3,17 @@ import { hasModifier, isEditable } from './keyboard-target'
 const pageKeys = ['PageDown', 'PageUp', 'Home', 'End']
 const unfocusedKeys = [' ', 'ArrowDown', 'ArrowUp']
 
+function findHashTarget(): HTMLElement | null {
+  const id = location.hash.slice(1)
+  try {
+    return document.getElementById(decodeURIComponent(id))
+  } catch {
+    return document.getElementById(id)
+  }
+}
+
 function focusCurrent(body: HTMLElement): void {
-  const section = document.getElementById(location.hash.slice(1))
+  const section = findHashTarget()
   const target = section && body.contains(section) ? section : body
   target.tabIndex = -1
   target.focus({ preventScroll: true })

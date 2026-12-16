@@ -4,14 +4,18 @@ import type { Panels } from './directory-panels'
 import { createPanels } from './directory-panels'
 import { bindPrompt } from './directory-prompt'
 import { createHomeNavigation } from './home-navigation'
-import { hasModifier, isInspecting } from './keyboard-target'
+import {
+  hasModifier,
+  isHandheld,
+  isInspecting,
+  isPlainClick,
+} from './keyboard-target'
 import { findPromptElements } from './prompt-elements'
 import { focusOnPageShow } from './scroll-focus'
 import { bindShortcuts } from './shortcuts'
 import { createVimMode } from './vim-mode'
 
-const isPlainClick = (event: MouseEvent): boolean =>
-  event.button === 0 && !event.shiftKey && !hasModifier(event)
+const arrivalKey = 'arrived'
 
 function bindLinks(panels: Panels): void {
   document.addEventListener('click', (event) => {
@@ -43,12 +47,49 @@ function bindDirectory(directory: HTMLElement, cursor: Cursor): void {
   })
 }
 
+function claimArrival(): boolean {
+  try {
+    if (sessionStorage.getItem(arrivalKey)) return false
+    sessionStorage.setItem(arrivalKey, 'true')
+    return true
+  } catch {
+    return false
+  }
+}
+
+function showDesktopTip(): void {
+  if (!isHandheld()) return
+  const tip = document.getElementById('desktop-tip')
+  if (!tip || !('showPopover' in tip)) return
+  tip.showPopover()
+  window.addEventListener(
+    'hashchange',
+    () => {
+      tip.hidePopover()
+    },
+    { once: true },
+  )
+}
+
+function markArrival(form: HTMLFormElement): void {
+  if (location.hash || !claimArrival()) return
+  showDesktopTip()
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  document.body.dataset.arriving = ''
+  const settle = ({ animationName }: AnimationEvent) => {
+    if (animationName === 'engage') delete document.body.dataset.arriving
+  }
+  form.addEventListener('animationend', settle)
+  form.addEventListener('animationcancel', settle)
+}
+
 export function initDirectory(): void {
   const directory = document.querySelector<HTMLElement>('.directory')
   const elements = findPromptElements()
   if (!directory || !elements) return
-  const { input } = elements
+  const { form, input } = elements
   const panels = createPanels(input)
+  markArrival(form)
   const cursor = createCursor(directory)
   const navigation = createHomeNavigation(input, panels, cursor)
   const vim = createVimMode(elements, navigation)

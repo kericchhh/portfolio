@@ -124,17 +124,4 @@ const profiles = await getProfiles('contact')
   .channel-list a:is(:hover, :focus-visible) span {
     color: inherit;
   }
-
-  img {
-    width: 1.1em;
-    height: 1.1em;
-    filter: invert(1);
-    opacity: 0.85;
-  }
-
-  @media print, (forced-colors: active) and (prefers-color-scheme: light) {
-    img {
-      filter: none;
-    }
-  }
 </style>

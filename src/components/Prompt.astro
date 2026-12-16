@@ -1,4 +1,6 @@
 ---
+import '../styles/suggestions.css'
+
 import {
   cvPage,
   getCv,
@@ -7,10 +9,17 @@ import {
   getSections,
 } from '../content/site'
 
-const { promptHint, profiles, email } = await getHome()
+const { promptHint, profiles, email, handle, role, location } = await getHome()
 const contacts = await getProfiles('contact')
 const { listed } = await getSections()
 const cv = await getCv()
+const mainframe = `  ________
+ /_______/|
+| [~ $_] ||
+|========||
+|--------||
+|________|/
+ /_/_/_/ /`
 const pages = [
   ...listed.flatMap(({ id, data: { page } }) => (page ? [[id, page]] : [])),
   ...(cv ? [['cv', cvPage]] : []),
@@ -19,6 +28,7 @@ const pages = [
 
 <form
   class="prompt"
+  data-handle={handle}
   data-sections={[...listed.map(({ id }) => id), ...(cv ? ['cv'] : [])].join(
     ' ',
   )}
@@ -33,15 +43,79 @@ const pages = [
   data-cv-file={cv?.file}
 >
   <label for="command">~ $</label>
-  <input
-    id="command"
-    type="text"
-    aria-label="Terminal command"
-    placeholder={promptHint}
-    autocomplete="off"
-    autocapitalize="none"
-    spellcheck="false"
-    enterkeyhint="go"
-  />
+  <div class="command-line">
+    <input
+      id="command"
+      type="text"
+      role="combobox"
+      aria-label="Terminal command"
+      aria-autocomplete="list"
+      aria-controls="commands"
+      aria-describedby="command-detail"
+      aria-expanded="false"
+      placeholder={promptHint}
+      data-touch-placeholder="type a command..."
+      autocomplete="off"
+      autocapitalize="none"
+      spellcheck="false"
+      enterkeyhint="go"
+    />
+    <span class="ghost" aria-hidden="true"></span>
+  </div>
+  <div class="suggestions" hidden>
+    <div id="commands" role="listbox" aria-label="Command suggestions"></div>
+    <p class="command-detail" id="command-detail"></p>
+    <p class="command-keys">
+      <kbd>↑↓</kbd> select <kbd>Tab</kbd> complete <kbd>Enter</kbd> run <kbd
+        >Esc</kbd
+      > close
+    </p>
+  </div>
+  <template data-fetch>
+    <span class="fetch">
+      <span class="fetch-art" aria-hidden="true">{mainframe}</span>
+      <span>
+        <strong>{handle}</strong>
+        {role}<br />
+        {location}<br />
+        Astro · Three.js<br />
+        Inter · IBM Plex
+      </span>
+    </span>
+  </template>
   <output class="output" for="command"></output>
 </form>
+
+<style>
+  .prompt {
+    scroll-margin-block: 1rem;
+  }
+
+  .output:not(:empty) {
+    margin-bottom: 0.65em;
+  }
+
+  .prompt:has([aria-expanded='true']) .output {
+    visibility: hidden;
+  }
+
+  .fetch {
+    display: flex;
+    align-items: center;
+    gap: 1.4ch;
+  }
+
+  .fetch-art {
+    flex: none;
+    white-space: pre;
+    line-height: 1.18;
+    color: var(--ink);
+  }
+
+  .fetch strong {
+    display: block;
+    margin-bottom: 0.2em;
+    font-weight: 400;
+    color: white;
+  }
+</style>

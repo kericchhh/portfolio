@@ -1,13 +1,15 @@
 @media screen {
-  body {
-    scrollbar-color: #595959 transparent;
-
-    * {
-      scrollbar-width: thin;
-    }
+  :root {
+    scrollbar-color: var(--muted) var(--bg);
   }
 
-  .framed [data-sound] {
+  :root,
+  body * {
+    scrollbar-width: thin;
+  }
+
+  [data-vim],
+  [data-sound] {
     min-width: 7ch;
     text-align: left;
   }
@@ -27,12 +29,12 @@
 
 @media screen and (height > 480px) and (width > 760px) {
   .framed > :is(header, footer) {
-    padding-block: clamp(8px, 12svh - 68px, 48px);
+    padding-block: clamp(var(--bar-padding), 12svh - 68px, 48px);
   }
 }
 
 @media screen and (width <= 760px) {
   .framed > :is(header, footer) {
-    padding-block: 8px;
+    padding-block: var(--bar-padding);
   }
 }

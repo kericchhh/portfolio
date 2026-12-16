@@ -1,3 +1,5 @@
+import { env } from 'node:process'
+
 import { satteri } from '@astrojs/markdown-satteri'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
@@ -22,6 +24,7 @@ const externalLinks = {
 
 export default defineConfig({
   output: 'static',
+  site: env.SITE_URL || 'https://kericchhh.dev',
   markdown: {
     syntaxHighlight: false,
     processor: satteri({ hastPlugins: [externalLinks] }),

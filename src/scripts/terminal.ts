@@ -1,3 +1,13 @@
+import type { ModelCommand } from './model-commands.ts'
+import type { Suggestion } from './terminal-suggestions.ts'
+import {
+  listSuggestions,
+  matchSuggestions,
+  suggestCommands,
+} from './terminal-suggestions.ts'
+
+export type { Suggestion }
+
 export type Profile = Readonly<{ name: string; url: string; alias?: string }>
 
 export type TerminalData = Readonly<{
@@ -7,6 +17,8 @@ export type TerminalData = Readonly<{
   contacts?: readonly string[]
   email?: string
   cvFile?: string
+  handle?: string
+  hasModel?: boolean
 }>
 
 export type Result =
@@ -17,24 +29,23 @@ export type Result =
   | { type: 'visit'; url: string }
   | { type: 'download'; url: string }
   | { type: 'copy'; text: string }
-  | { type: 'print'; text: string }
+  | { type: 'fetch' }
+  | { type: 'model'; command: ModelCommand }
+  | { type: 'sound'; enabled?: boolean }
+  | { type: 'print'; text: string; failed?: true }
 
 type Terminal = Readonly<{
   execute: (line: string) => Result
   complete: (line: string) => string | undefined
+  suggest: (line: string) => Suggestion[]
 }>
 
 const print = (text: string): Result => ({ type: 'print', text })
+const miss = (text: string): Result => ({ type: 'print', text, failed: true })
 
 function destination(target: string, { pages }: TerminalData): Result {
   const url = pages?.get(target)
   return url ? { type: 'visit', url } : { type: 'open', target }
-}
-
-function nameContacts({ contacts = [], email }: TerminalData): string[] {
-  return [...(email ? ['email'] : []), ...contacts].map(
-    (name) => `contact ${name}`,
-  )
 }
 
 function createContacts({ profiles, contacts = [], email }: TerminalData) {
@@ -49,8 +60,13 @@ function createContacts({ profiles, contacts = [], email }: TerminalData) {
   return commands
 }
 
+function addModelCommands(commands: Map<string, Result>): void {
+  const names: ModelCommand[] = ['inspect', 'expand', 'collapse', 'reset']
+  for (const command of names) commands.set(command, { type: 'model', command })
+}
+
 function createCommands(data: TerminalData) {
-  const { sections, profiles, email, cvFile } = data
+  const { sections, profiles, email, cvFile, handle } = data
   const commands = createContacts(data)
   for (const target of sections) commands.set(target, destination(target, data))
   for (const { name, alias, url } of profiles) {
@@ -66,9 +82,17 @@ function createCommands(data: TerminalData) {
     for (const name of ['download', 'download cv', 'download resume'])
       commands.set(name, { type: 'download', url: cvFile })
   }
+  if (data.hasModel) addModelCommands(commands)
+  if (handle) {
+    commands.set('whoami', print(handle))
+    commands.set('neofetch', { type: 'fetch' })
+  }
   commands.set('help', { type: 'open', target: 'help' })
   commands.set('?', { type: 'open', target: 'help' })
   commands.set('ls', print(sections.map((name) => `${name}/`).join(' ')))
+  commands.set('sound', { type: 'sound' })
+  commands.set('sound on', { type: 'sound', enabled: true })
+  commands.set('sound off', { type: 'sound', enabled: false })
   commands.set('vim', { type: 'vim' })
   commands.set('clear', print(''))
   return commands
@@ -82,13 +106,16 @@ function changeDirectory(path: string, data: TerminalData): Result {
     .replace(/\/$/, '')
   if (['', '~', '..'].includes(name)) return { type: 'index' }
   if (data.sections.includes(name)) return destination(name, data)
-  return print(`cd: no such directory: ${path}`)
+  return miss(`cd: no such directory: ${path}`)
 }
 
-function completeFrom(names: string[], line: string): string | undefined {
+function completeFrom(
+  suggestions: readonly Suggestion[],
+  line: string,
+): string | undefined {
   const input = line.trimStart().toLowerCase()
   if (!input) return undefined
-  const matches = names.filter((name) => name.startsWith(input))
+  const matches = matchSuggestions(suggestions, line).map(({ name }) => name)
   const [first] = matches
   if (!first) return undefined
 
@@ -100,21 +127,8 @@ function completeFrom(names: string[], line: string): string | undefined {
 }
 
 export function createTerminal(data: TerminalData): Terminal {
-  const { sections, profiles, email, cvFile } = data
   const commands = createCommands(data)
-  const completions = [
-    ...sections,
-    ...sections.map((name) => `cd ${name}`),
-    ...profiles.map(({ name }) => name),
-    ...(sections.includes('cv') ? ['resume'] : []),
-    ...nameContacts(data),
-    ...(email ? ['email', 'copy email'] : []),
-    ...(cvFile ? ['download cv'] : []),
-    'help',
-    'ls',
-    'clear',
-    'vim',
-  ]
+  const suggestions = listSuggestions(data)
 
   return {
     execute(line) {
@@ -123,16 +137,19 @@ export function createTerminal(data: TerminalData): Terminal {
       const [command = '', ...rest] = input.split(/\s+/)
       if (command.toLowerCase() === 'cd')
         return changeDirectory(rest.join(' '), data)
+      if (command.toLowerCase() === 'sudo')
+        return miss('Permission denied. Nice try.')
       const name = input
         .toLowerCase()
         .replace(/\s+/g, ' ')
         .replace(/^\.?\//, '')
         .replace(/\/$/, '')
       return (
-        commands.get(name) ?? print(`command not found: ${input}. Try help.`)
+        commands.get(name) ?? miss(`command not found: ${input}. Try help.`)
       )
     },
-    complete: (line) => completeFrom(completions, line),
+    complete: (line) => completeFrom(suggestions, line),
+    suggest: (line) => suggestCommands(suggestions, line),
   }
 }
 

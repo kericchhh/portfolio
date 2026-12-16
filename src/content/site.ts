@@ -20,7 +20,10 @@ export const cvPage = '/cv/'
 const reserved = [
   'top',
   'command',
+  'commands',
+  'command-detail',
   'local-time',
+  'desktop-tip',
   'cd',
   'ls',
   'clear',
@@ -30,6 +33,14 @@ const reserved = [
   'download',
   'email',
   'copy',
+  'whoami',
+  'neofetch',
+  'sudo',
+  'sound',
+  'inspect',
+  'expand',
+  'collapse',
+  'reset',
 ]
 
 const files = Object.keys(

@@ -14,7 +14,7 @@ function readPage(entry: string): [string, string][] {
 }
 
 export function readTerminalData({ dataset }: HTMLFormElement): TerminalData {
-  const { sections, pages, profiles, contacts, email, cvFile } = dataset
+  const { sections, pages, profiles, contacts, email, cvFile, handle } = dataset
   return {
     sections: words(sections),
     pages: new Map(words(pages).flatMap(readPage)),
@@ -22,5 +22,6 @@ export function readTerminalData({ dataset }: HTMLFormElement): TerminalData {
     profiles: words(profiles).flatMap(readProfile),
     ...(email ? { email } : {}),
     ...(cvFile ? { cvFile } : {}),
+    ...(handle ? { handle } : {}),
   }
 }

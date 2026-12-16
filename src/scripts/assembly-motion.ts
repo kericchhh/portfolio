@@ -177,7 +177,7 @@ function observe(
   })
   new ResizeObserver(invalidate).observe(canvas)
   new IntersectionObserver((entries) => {
-    visibility(entries.some((entry) => entry.isIntersecting))
+    visibility(entries.at(-1)?.isIntersecting ?? false)
     invalidate()
   }).observe(canvas)
   document.addEventListener('visibilitychange', invalidate)

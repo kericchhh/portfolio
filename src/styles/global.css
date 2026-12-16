@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './motion.css';
 
 @font-face {
   font-family: Plex;
@@ -14,8 +15,11 @@
 }
 
 :root {
+  --bar-padding: 8px;
+
   color-scheme: dark;
 
+  --icon-size: 1.1em;
   --bg: #040404;
   --ink: #cecece;
   --muted: #929292;
@@ -75,8 +79,8 @@ button:hover {
 }
 
 :focus-visible {
-  outline: 1px solid #bbb;
-  outline-offset: 4px;
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
 main {
@@ -145,7 +149,7 @@ main {
     gap: 1rem;
   }
 
-  footer span {
+  footer > span {
     display: none;
   }
 }
@@ -156,35 +160,42 @@ main {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .identity,
-  .directory,
-  .prompt,
-  .destination:target {
-    animation: uncover 0.55s cubic-bezier(0.22, 0.7, 0.25, 1) both;
-  }
-
-  @keyframes uncover {
-    from {
-      opacity: 0.25;
-      transform: translateY(7px);
-    }
-  }
-}
-
 @media (hover: none) and (pointer: coarse) {
+  :root {
+    --bar-padding: 12px;
+  }
+
   [data-vim] {
     display: none;
+  }
+
+  :is(.utilities, footer div) > *,
+  :is(.back, .work-back) {
+    padding: 12px 8px;
+    margin: -12px -8px;
+  }
+
+  .back {
+    display: inline-block;
+  }
+
+  .destination .back {
+    padding: 6px 6px 18px;
+    margin: -6px -6px -18px;
+  }
+
+  .work .work-back {
+    margin-bottom: calc(1rem - 12px);
   }
 }
 
 @media (width <= 760px) and (height <= 730px) {
   body:has(.directory):not(:has(.destination:target)) :is(header, footer) {
-    padding-block: 8px;
+    padding-block: var(--bar-padding);
   }
 
   main:has(.directory):not(:has(.destination:target)) .stage {
-    width: min(100%, 33svh);
+    width: min(100%, 33svh - 4 * (var(--bar-padding) - 8px));
   }
 }
 
@@ -195,8 +206,8 @@ footer a[style] {
 
   &::before {
     content: '';
-    width: 1.1em;
-    height: 1.1em;
+    width: var(--icon-size);
+    height: var(--icon-size);
     background: currentcolor;
     mask: var(--icon) center / contain no-repeat;
   }
@@ -206,5 +217,19 @@ footer a[style] {
   footer a[style]::before {
     forced-color-adjust: none;
     background: linktext;
+  }
+}
+
+:is(.tech, .channel-list, .study-actions) img {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  flex-shrink: 0;
+  filter: invert(1);
+  opacity: 0.85;
+}
+
+@media print, (forced-colors: active) and (prefers-color-scheme: light) {
+  :is(.tech, .channel-list, .study-actions) img {
+    filter: none;
   }
 }

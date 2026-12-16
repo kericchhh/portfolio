@@ -32,6 +32,8 @@ Import `src/styles/global.css` in the first shared layout. Use local Markdown an
 
 For Vercel, use the Astro preset with Node.js 24, `bun run build` and output directory `dist`. No server adapter is needed.
 
+Canonical links and social previews use `https://kericchhh.dev`, set in `astro.config.mjs`. Set `SITE_URL` during a build to use another address. Every page shares the image at `public/social.png`.
+
 ## Edit content
 
 All content is Markdown in `src/content`. Fields between the `---` lines hold titles and settings, and the text below them is the page body. The development server updates as you save. Rebuild to update the production site.
@@ -140,7 +142,7 @@ On the CV page with Vim mode on, `j` and `k` scroll, `gg` and `G` go to the top 
 
 ## Homepage
 
-Run `bun run dev` and open `/` on the development server. The poster loads first. After the page loads, the viewer imports [Three.js](https://threejs.org/) as a deferred rendering engine and fetches the model. The poster stays visible if WebGL or loading fails.
+Run `bun run dev` and open `/` on the development server. The poster loads first. On narrow touchscreens, Inspect or a model command starts the [Three.js](https://threejs.org/) viewer and downloads the model. On larger screens, the viewer loads automatically after the page so directory previews work on hover. The poster stays visible if WebGL or loading fails.
 
 | Input                              | Action                                 |
 | ---------------------------------- | -------------------------------------- |
@@ -151,12 +153,15 @@ Run `bun run dev` and open `/` on the development server. The poster loads first
 | `Escape`                           | Exit inspection or close an open panel |
 | `R`                                | Reset the view                         |
 | `/`                                | Focus the command input                |
+| `Ctrl+Space` in the prompt         | Browse commands                        |
 | `?`                                | Open keyboard help                     |
 | `vim:off` button or `vim` command  | Toggle Vim mode                        |
 
+Run `whoami` for the handle or `neofetch` for the profile and site credits. On the homepage, `inspect`, `expand`, `collapse` and `reset` operate the model.
+
 Vim mode focuses the directory when enabled and is remembered across visits. `j` and `k` move from anywhere on the page, `gg` and `G` jump to the first and last item, `l` focuses the model, `h` returns or goes back, and `:` focuses the command input. `Escape` leaves the input. Touch-only devices hide the toggle.
 
-Sound starts muted on every page load. Select `snd:off` in the header to enable click sounds for links and buttons. The footer shows the current time in Warsaw.
+Sound starts on and activates after an interaction. Run `sound` to check the setting. Use the header toggle or `sound off` and `sound on` to change it for the tab session. The site synthesizes short clicks locally for controls, commands, copying and assembly changes. The footer shows the current time in Warsaw.
 
 The model ships as `public/assembly.glb` with Meshopt compression. Vertex colors carry the concrete tones, baked occlusion and light strips. A small procedural grain shader adds surface detail, so there are no texture assets to download.
 

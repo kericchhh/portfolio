@@ -141,15 +141,16 @@ canvas:focus-visible ~ [data-command='inspect']::before {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .stage {
-    animation: assemble 850ms cubic-bezier(0.15, 0.74, 0.24, 1) both;
-  }
-
-  @keyframes assemble {
-    from {
-      opacity: 0;
-      transform: translateY(-2%);
-    }
+@media (hover: hover) and (pointer: fine) {
+  [data-ready] .stage:has(canvas:hover)::after {
+    content: '↔ drag' / '';
+    position: absolute;
+    bottom: 10%;
+    left: 3%;
+    background: var(--bg);
+    padding: 0.5rem;
+    color: var(--ink);
+    font-size: 13px;
+    pointer-events: none;
   }
 }

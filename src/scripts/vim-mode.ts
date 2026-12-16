@@ -1,9 +1,10 @@
 import { hasModifier, isEditable, isInspecting } from './keyboard-target'
 import type { PromptElements } from './prompt-elements'
+import { claimReply } from './prompt-elements'
 import { createVimKeys } from './vim-keys'
 import type { Motions, Navigation } from './vim-navigation'
 
-const storageKey = 'vim'
+export const vimKey = 'vim'
 
 export type VimMode = Readonly<{
   isEnabled: () => boolean
@@ -11,17 +12,9 @@ export type VimMode = Readonly<{
   focusNavigation: () => void
 }>
 
-function readPreference(): boolean {
-  try {
-    return localStorage.getItem(storageKey) === 'on'
-  } catch {
-    return false
-  }
-}
-
 function savePreference(enabled: boolean): void {
   try {
-    localStorage.setItem(storageKey, enabled ? 'on' : 'off')
+    localStorage.setItem(vimKey, enabled ? 'on' : 'off')
   } catch {
     return
   }
@@ -58,28 +51,26 @@ export function createVimMode(
   { toggle, output }: PromptElements,
   navigation: Navigation,
 ): VimMode {
-  let enabled = false
-
-  const setEnabled = (next: boolean) => {
-    enabled = next
-    navigation.captureHover?.(enabled)
+  const isEnabled = () => toggle.ariaPressed === 'true'
+  const syncHover = () => navigation.captureHover?.(isEnabled())
+  const toggleMode = () => {
+    const enabled = !isEnabled()
     toggle.ariaPressed = String(enabled)
     toggle.textContent = enabled ? 'vim:on' : 'vim:off'
-  }
-  const toggleMode = () => {
-    setEnabled(!enabled)
+    syncHover()
     savePreference(enabled)
+    claimReply()
     output.textContent = enabled ? 'vim mode on' : 'vim mode off'
     if (enabled) navigation.focus()
   }
 
   toggle.addEventListener('click', toggleMode)
-  bindMotions(navigation.motions, () => enabled)
-  const remembered = readPreference()
-  setEnabled(remembered)
-  if (remembered) focusOnArrival(navigation.focus)
+  bindMotions(navigation.motions, isEnabled)
+  syncHover()
+  window.addEventListener('pageshow', syncHover)
+  if (isEnabled()) focusOnArrival(navigation.focus)
   return {
-    isEnabled: () => enabled,
+    isEnabled,
     toggle: toggleMode,
     focusNavigation: navigation.focus,
   }

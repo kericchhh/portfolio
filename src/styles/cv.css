@@ -230,18 +230,20 @@
     gap: clamp(0.6rem, 3svh - 10px, 1rem);
   }
 
-  .cv :is(.cv-contact, .cv-index) a,
-  .cv .cv-back {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-  }
-
   .cv .cv-contact {
     justify-items: stretch;
   }
 
   .cv h2:not(:first-child) {
     margin-top: 3.5em;
+  }
+}
+
+@media screen and (width <= 760px), screen and (pointer: coarse) {
+  .cv :is(.cv-contact, .cv-index) a,
+  .cv .cv-back {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
   }
 }

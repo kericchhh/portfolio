@@ -48,7 +48,9 @@ export function renderPose(elements: Elements, pose: Pose): void {
   if (status.textContent !== message) status.textContent = message
 }
 
-export function setPending({ status }: Elements): void {
+export function setPending({ status, buttons }: Elements): void {
+  const inspect = buttons.get('inspect')
+  if (inspect) inspect.textContent = 'loading'
   status.textContent = 'Loading interactive view'
 }
 

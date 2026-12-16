@@ -1,0 +1,154 @@
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --settle: cubic-bezier(0.2, 0.72, 0.2, 1);
+    --change: 240ms;
+  }
+
+  @view-transition {
+    navigation: auto;
+  }
+
+  header {
+    view-transition-name: masthead;
+  }
+
+  footer {
+    view-transition-name: footer;
+  }
+
+  .stage {
+    view-transition-name: assembly;
+  }
+
+  main:not(:has(.console)) {
+    transition: opacity 180ms ease-out;
+
+    @starting-style {
+      opacity: 0.8;
+    }
+  }
+
+  ::view-transition,
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: var(--change);
+    animation-timing-function: var(--settle);
+  }
+
+  ::view-transition-old(root) {
+    animation: fade 105ms ease-in reverse both;
+  }
+
+  ::view-transition-new(root) {
+    animation: fade 155ms ease-out 65ms both;
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  :is(.directory, footer) a:active,
+  button:active {
+    translate: 0 1px;
+  }
+
+  :where(.channel-list, footer) a span {
+    display: inline-block;
+    transition: transform 160ms var(--settle);
+  }
+
+  :where(.channel-list, footer) a:is(:hover, :focus-visible) span {
+    transform: translate(2px, -2px);
+  }
+
+  [data-arriving] .directory a {
+    animation: engage 190ms var(--settle) var(--delay) backwards;
+  }
+
+  [data-arriving] .directory span {
+    position: relative;
+  }
+
+  [data-arriving] .directory span::after {
+    content: '' / '';
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    opacity: 0;
+    animation: decode 560ms steps(1) var(--delay);
+  }
+
+  [data-arriving] .directory [data-current] span::after {
+    background: var(--selection);
+  }
+
+  @keyframes decode {
+    0% {
+      content: '#_' / '';
+      opacity: 1;
+    }
+
+    25% {
+      content: '7+' / '';
+      opacity: 1;
+    }
+
+    50% {
+      content: '3_' / '';
+      opacity: 1;
+    }
+
+    75% {
+      content: '0/' / '';
+      opacity: 1;
+    }
+  }
+
+  [data-arriving] .prompt {
+    animation: engage 180ms var(--settle) 800ms backwards;
+  }
+
+  @keyframes engage {
+    from {
+      opacity: 0.86;
+      transform: translateX(-6px);
+    }
+  }
+
+  .directory a[data-current]:is(:focus, :hover)::before,
+  [data-copy-status]:not(:empty),
+  .output:not(:empty) {
+    animation: notch 150ms var(--settle);
+  }
+
+  @keyframes notch {
+    from {
+      opacity: 0.6;
+      transform: translateX(-3px);
+    }
+  }
+
+  .command-line:has(:placeholder-shown:not(:focus))::before {
+    animation: blink 1.8s steps(1) 2;
+  }
+
+  @keyframes blink {
+    75% {
+      opacity: 0.28;
+    }
+  }
+
+  @media (width <= 760px) {
+    :root {
+      --change: 180ms;
+    }
+  }
+}

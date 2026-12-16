@@ -6,15 +6,24 @@ type Preview = Readonly<{ layer: Layer | undefined; section: string }>
 const findLink = (selector: string) =>
   document.querySelector<HTMLElement>(`.directory a${selector}`)
 
+function findActiveSection(): string | undefined {
+  const option = document.querySelector<HTMLElement>(
+    '#commands [role="option"][aria-selected="true"]',
+  )
+  return (
+    option?.dataset.target ?? document.querySelector('.destination:target')?.id
+  )
+}
+
 function readPreview(): Preview {
-  const opened = document.querySelector('.destination:target')
-  const link = opened
-    ? findLink(`[data-section="${CSS.escape(opened.id)}"]`)
+  const section = findActiveSection()
+  const link = section
+    ? findLink(`[data-section="${CSS.escape(section)}"]`)
     : (findLink(':focus-visible') ?? findLink(':hover'))
   const layer = link?.dataset.layer
   return {
     layer: isLayer(layer) ? layer : undefined,
-    section: opened?.id ?? link?.dataset.section ?? '',
+    section: section ?? link?.dataset.section ?? '',
   }
 }
 
@@ -28,6 +37,7 @@ export function watchPreview(invalidate: () => void): () => Preview {
     for (const event of ['pointerenter', 'pointerleave', 'focus', 'blur'])
       link.addEventListener(event, update)
   }
+  document.querySelector('.prompt')?.addEventListener('commandpreview', update)
   window.addEventListener('hashchange', update)
   return () => preview
 }

@@ -1,3 +1,5 @@
+@import './profile.css';
+
 .destination a {
   text-decoration: underline;
   text-underline-offset: 0.25em;
@@ -54,46 +56,9 @@
   visibility: visible;
 }
 
-.prompt {
-  order: 3;
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0 1ch;
-  align-items: center;
-}
-
-.prompt input {
-  min-width: 0;
-  width: 100%;
-  caret-color: white;
-  padding: 6px 0;
-}
-
-.prompt input::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-
-.prompt input:focus::placeholder {
-  color: transparent;
-}
-
-.prompt input:placeholder-shown:not(:focus) {
-  padding-left: 1.2em;
-  background: linear-gradient(#aaa, #aaa) left center / 0.59em 1.08em no-repeat;
-}
-
-.output {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  grid-column: 1/-1;
-  color: var(--muted);
-  font-size: 0.84em;
-}
-
 .destination {
   overflow-wrap: anywhere;
-  max-height: 56svh;
+  max-height: 60svh;
   overflow: auto;
   padding: 6px;
   margin-left: -6px;
@@ -225,24 +190,14 @@ main .destination:has(.channels) p {
   }
 
   .directory a {
-    min-height: 42px;
+    min-height: 44px;
   }
 
   .listing {
     margin-bottom: 0.45rem;
   }
 
-  .prompt input {
-    font-size: 16px;
-  }
-
   .destination {
     max-height: none;
-  }
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .prompt input::placeholder {
-    color: transparent;
   }
 }

@@ -1,13 +1,5 @@
-.work:focus-visible,
-.project:focus-visible {
+.work:focus-visible {
   outline: none;
-}
-
-.work-back:focus-visible {
-  outline: none;
-  color: white;
-  text-decoration: underline 2px;
-  text-underline-offset: 0.35em;
 }
 
 .project:focus-visible .project-name::before {

@@ -10,6 +10,15 @@ const { title, description, name, role } = await getHome()
 ---
 
 <Shell title={title} description={description}>
+  <div id="desktop-tip" popover="auto" role="note">
+    Best viewed on desktop.
+    <button
+      type="button"
+      aria-label="Dismiss tip"
+      popovertarget="desktop-tip"
+      popovertargetaction="hide">×</button
+    >
+  </div>
   <main>
     <div class="console">
       <div class="identity">
@@ -20,3 +29,31 @@ const { title, description, name, role } = await getHome()
     <Assembly />
   </main>
 </Shell>
+
+<style>
+  [popover] {
+    display: none;
+  }
+
+  [popover]:popover-open {
+    position: absolute;
+    inset: calc(env(safe-area-inset-top) + 3.25rem) 0 auto;
+    margin-inline: auto;
+    width: min(24rem, 100% - 2 * var(--edge));
+    padding-left: 1em;
+    border: 1px solid #494949;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+
+  [popover] button {
+    min-width: 44px;
+    min-height: 44px;
+    outline-offset: -4px;
+    font-size: 18px;
+  }
+</style>

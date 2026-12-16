@@ -16,7 +16,7 @@ const iconStyle = (name: string) => {
     {
       profiles.map(({ name, url }) => (
         <a href={url} target={newTab(url)} style={iconStyle(name)}>
-          {name} ↗
+          {name} <span>↗</span>
         </a>
       ))
     }

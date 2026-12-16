@@ -14,7 +14,7 @@ The Index is a self-contained homepage. Show direct links to Work, Experience, A
 
 Design Index, Work, Experience, About and Contact to fit one viewport at typical desktop sizes. Let individual project pages scroll naturally. Allow any page to scroll when space is limited or visitors increase text size or zoom. Keep all content and controls reachable.
 
-On desktop interior pages, collapse the spatial links into a persistent vertical index with the same numbering. Provide previous and next destination links. Support ordinary links, touch and standard keyboard navigation throughout.
+On desktop interior pages, keep a visible way back to the Index or Work. Support ordinary links, touch and standard keyboard navigation throughout.
 
 ### Homepage composition
 
@@ -50,7 +50,7 @@ Keep the name and controls stationary. On directory hover or keyboard focus, Wor
 
 Use Blender to author a modular GLB and Three.js to render it directly. Use Meshopt geometry compression, vertex colors and procedural concrete grain. Revisit KTX2 only if image textures become necessary. Measure decoder overhead and keep compression where it improves delivery. Reuse geometry and materials across repeated parts.
 
-Show a lightweight still matching the opening pose. Reserve its space and keep the directory usable immediately. Load the renderer, decoders and model after critical content, prioritizing an explicit inspection request. Keep the still if rendering fails. Report all deferred bytes separately from the [initial page budget](README.md#performance-targets).
+Show a lightweight still matching the opening pose. Reserve its space and keep the directory usable immediately. On narrow touchscreens, wait for Inspect or a model command before loading the renderer, decoders and model. On larger screens, load them after critical content so the directory can preview each section. Keep the still if rendering fails. Report all deferred bytes separately from the [initial page budget](README.md#performance-targets).
 
 | Starting budget                          | Target                                 |
 | ---------------------------------------- | -------------------------------------- |
@@ -70,21 +70,23 @@ Render on demand. Stop when motion settles or the viewer is hidden. If frame tim
 
 On desktop, **Work** pairs a list of three or four selected projects with a large preview. Update the preview on hover or keyboard focus. Each project name links directly to its case study. Keep previews monochrome.
 
-**Case studies** combine original-color imagery with an engineering narrative. Explain the problem, personal contribution, architecture, trade-offs and challenges. Report results with evidence where available. Include source and live demo links when public.
+**Case studies** combine original-color imagery with an engineering narrative. On wide screens, align numbered section headings beside the prose. Stack headings above their paragraphs on smaller screens. Explain the problem, personal contribution, architecture, trade-offs and challenges. Report results with evidence where available. Include source and live demo links when public.
 
-**Experience** uses oversized company names and prominent roles. Keep dates visible and let visitors expand each record for responsibilities and achievements.
+**Experience** uses oversized company names and prominent roles. Keep the role, dates and achievements visible together.
 
-**About** pairs a concise biography with an engineering philosophy. Include a few personal interests and tools that explain how the engineer works.
+**About** pairs a concise biography with an engineering philosophy. Include a few personal interests and tools that explain how the engineer works. Where space permits, set the introduction and closing invitation across both columns and place the two topics side by side.
 
 **Contact** closes with a short personal statement, a prominent email address and direct social links. Offer email copying alongside the email link. Keep contact actions available through the command palette.
 
-Make the résumé accessible from every destination. Open the PDF in a new tab and identify that behavior in the link.
+Make the résumé accessible from every destination. Link to the CV page and offer a direct PDF download there.
 
 ### Mobile composition
 
+On the first Index visit of a tab session, show a dismissible desktop tip on narrow touchscreens. Keep the directory usable, leave focus alone and skip the tip on deep links.
+
 Recompose the Index for portrait screens. Let the architecture fill the frame with its strongest forms in the upper portion. Keep the name compact and the role and four numbered destinations clearly visible. Aim for one viewport while allowing overflow when needed for readability.
 
-On interior pages, use a compact button to open a full-screen destination index. Preserve numbering, previous and next links, and access to the command palette. Let interior pages scroll naturally. In Work, stack full-width monochrome project previews with their titles. A single tap opens the case study.
+On interior pages, keep the back link and command prompt accessible. Let interior pages scroll naturally. In Work, stack full-width monochrome project previews with their titles. A single tap opens the case study.
 
 Keep the résumé directly accessible, use compact GitHub and LinkedIn links and retain the sound toggle. Hide local time on narrow screens, pare back technical annotations and omit shortcut hints when no keyboard is available.
 
@@ -93,7 +95,23 @@ Keep the résumé directly accessible, use compact GitHub and LinkedIn links and
 - **Command palette.** Offer searchable navigation, project discovery and quick actions. Support typed commands with history and autocomplete. Make the same actions available from the menu.
 - **Optional Vim mode.** Use `h`, `j`, `k` and `l` for directional focus, `gg` and `G` for the first and last items, `/` for search, `:` for commands, `Enter` to open, `Esc` to close or return, and `?` for help. Preserve text input, browser shortcuts and assistive controls.
 - **Pointer.** Keep the native cursor. Apply contextual hover effects to interactive elements.
-- **Sound.** Start muted. Offer subtle mechanical sounds for interactions. Every action must remain understandable in silence.
+- **Sound.** Start enabled and create audio only on interaction. Remember mute for the tab session. Vary one synthesized mechanical click for links and buttons, command confirmation, errors, successful copies and assembly expansion or collapse. Keep typing, hover, rotation and idle states silent. Every action must remain understandable in silence.
+
+### Terminal suggestions
+
+Keep the existing prompt quiet on focus. Typing opens a compact monochrome list above it. Ctrl+Space explicitly browses the catalog. Show up to five rows on desktop and four on touchscreens. Use the same command names for completion and suggestions. Keep aliases available without duplicating them in the list.
+
+Pair each command with a short explanation. Give commands such as `cd` and `vim` an extra line of usage guidance on selection. Show an unambiguous completion in muted text after the caret. Match prefixes first and offer nearby spellings or related commands if necessary. Never silently execute a correction.
+
+Keep focus in the prompt. Arrow keys move through suggestions while open and recall history otherwise. Tab fills a command. Escape closes suggestions before clearing the draft. Enter runs a command. Hover or keyboard selection previews the corresponding mainframe section using the directory behavior. Restore the previous preview on dismissal.
+
+On touchscreens show “type a command...” before focus. Tapping a suggestion fills the prompt and leaves execution to Go. Keep the menu usable above the keyboard and preserve page scrolling.
+
+### Commands
+
+Use the portfolio’s handle for `whoami`. Pair a small ASCII mainframe with the role, location and site credits in `neofetch`. Keep the joke response to `sudo` out of suggestions and Help. The `sound` command reports the header setting. Its `on` and `off` arguments set that same preference.
+
+Only advertise `inspect`, `expand`, `collapse` and `reset` where the mainframe is present. Use the same controls as the viewer. Repeating `expand` or `collapse` should leave the model in the requested state.
 
 ## Motion
 
@@ -101,15 +119,15 @@ Give architecture weight through deliberate acceleration and decisive stops. Con
 
 ### Arrival and navigation
 
-- **First visit (1–1.5 s).** Start immediately. Bring the silhouette out of darkness, extend structural lines and assemble the name. Use a short terminal-style reveal for labels. Keep links usable from the first frame. Skip artificial loading indicators and shorten repeat entrances.
-- **Major destinations (500–650 ms).** Carry shared elements across pages. For example, the selected Work link can become the next heading as panels slide apart and geometric masks reveal the project list. Let parts of the architecture persist where they help visitors follow the change.
-- **Smaller changes (200–350 ms).** Move only the affected elements. Allow visitors to interrupt transitions and follow another link immediately.
+- **First visit.** Show the name and architecture immediately. Once per session, let directory rows settle in sequence and briefly decode their numbers. Give each number 560 ms to resolve in four steps. Stagger the rows so the last number settles just before one second. Keep the prompt usable immediately. Keep every link usable throughout.
+- **Navigation.** Fade text in place without stretching it between differently sized panels. Move the square Assembly as one piece when its space changes. Shorten its transition on phones. Preserve native links, history and focus. Support interruption and skip transitions when motion is reduced.
+- **Feedback.** Align the directory indicator in 150 ms. Shift external arrows diagonally on hover or focus. Show copy feedback beside the control and command results in the prompt.
 
 ### Focus and atmosphere
 
 On hover or keyboard focus, shift the link typography, align a mechanical indicator and light the corresponding architectural detail. Keep hit areas stable. Pointer movement may subtly shift depth and perspective in the architecture while text and navigation stay fixed.
 
-At rest, use barely perceptible lighting changes and occasional mechanical adjustments. Reserve brief monochrome dithering, displacement or character decoding for selected interactions. Avoid continuous distortion and RGB separation.
+Let the idle prompt cursor pulse briefly, then settle. Keep the mainframe still at rest. Reserve brief monochrome dithering, displacement or character decoding for selected interactions. Avoid continuous distortion and RGB separation.
 
 ### Touch and rendering
 
