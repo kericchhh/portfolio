@@ -1,7 +1,14 @@
 ---
-import { cvPage, getCv, getHome, getSections } from '../content/site'
+import {
+  cvPage,
+  getCv,
+  getHome,
+  getProfiles,
+  getSections,
+} from '../content/site'
 
-const { promptHint } = await getHome()
+const { promptHint, profiles, email } = await getHome()
+const contacts = await getProfiles('contact')
 const { listed } = await getSections()
 const cv = await getCv()
 const pages = [
@@ -16,6 +23,13 @@ const pages = [
     ' ',
   )}
   data-pages={pages.map((page) => page.join('=')).join(' ')}
+  data-profiles={profiles
+    .map(({ name, alias = '', url }) =>
+      [name, alias, new URL(url).href].join(','),
+    )
+    .join(' ') || undefined}
+  data-contacts={contacts.map(({ name }) => name).join(' ') || undefined}
+  data-email={email}
   data-cv-file={cv?.file}
 >
   <label for="command">~ $</label>

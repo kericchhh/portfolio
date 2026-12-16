@@ -4,7 +4,7 @@ import '../styles/cv.css'
 import { render } from 'astro:content'
 
 import Prompt from '../components/Prompt.astro'
-import { getCv, getHome } from '../content/site'
+import { getCv, getHome, getProfiles } from '../content/site'
 import Shell from '../layouts/Shell.astro'
 import { newTab } from '../scripts/external-link'
 
@@ -15,9 +15,10 @@ export async function getStaticPaths() {
 
 type Props = NonNullable<Awaited<ReturnType<typeof getCv>>>
 
-const { name, role, profiles, labels } = await getHome()
+const { name, role, email, labels } = await getHome()
+const profiles = await getProfiles('footer')
 const { entry, file } = Astro.props
-const { title, description, email } = entry.data
+const { title, description } = entry.data
 const { Content, headings } = await render(entry)
 const parts = headings.filter(({ depth }) => depth === 2)
 ---
@@ -30,7 +31,7 @@ const parts = headings.filter(({ depth }) => depth === 2)
         <h1>{name}</h1><p>{role}</p>
       </div>
       <address class="cv-contact">
-        <a href={`mailto:${email}`}>{email}</a>
+        {email && <a href={`mailto:${email}`}>{email}</a>}
         {
           profiles.map(({ url }) => (
             <a href={url} target={newTab(url)}>

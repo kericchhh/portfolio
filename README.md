@@ -36,14 +36,14 @@ For Vercel, use the Astro preset with Node.js 24, `bun run build` and output dir
 
 All content is Markdown in `src/content`. Fields between the `---` lines hold titles and settings, and the text below them is the page body. The development server updates as you save. Rebuild to update the production site.
 
-| To change                                                                | Do this                                                             |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| Name, role, location, time zone, profile links or link and button labels | Edit `src/content/home.md`                                          |
-| A project                                                                | Add, edit or delete its file in `src/content/projects`              |
-| A homepage section                                                       | Add, edit or delete its file in `src/content/sections`              |
-| The CV page                                                              | Edit `src/content/cv.md`, or delete it and the PDF to remove the CV |
-| The CV PDF                                                               | Replace the PDF in `public`, or delete it to remove the download    |
-| An icon                                                                  | Add or delete an SVG in `public/tech`                               |
+| To change                                                                       | Do this                                                             |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Name, role, email, location, time zone, profile links or link and button labels | Edit `src/content/home.md`                                          |
+| A project                                                                       | Add, edit or delete its file in `src/content/projects`              |
+| A homepage section                                                              | Add, edit or delete its file in `src/content/sections`              |
+| The CV page                                                                     | Edit `src/content/cv.md`, or delete it and the PDF to remove the CV |
+| The CV PDF                                                                      | Replace the PDF in `public`, or delete it to remove the download    |
+| An icon                                                                         | Add or delete an SVG in `public/tech`                               |
 
 When you delete something, also remove links to it from your other text. The build stops and names the file if a link leads nowhere. Text tied to controls, such as `vim:off`, `inspect` and prompt error messages, stays in the code that operates them.
 
@@ -102,22 +102,34 @@ The file name becomes the address (`#notes`), the directory label and the prompt
 - `title` is the section heading.
 - `order` sets the position in the directory. Leave it out to hide the section from the directory. You can still link to it with `[Notes](#notes)`.
 - `layer` is optional. It selects the part of the model that moves and lights up on hover: `blades`, `drawers`, `core`, `keyboard` or `slot`. Without it, only the text on the model's screen changes.
+- `channels` is optional. Set it to `true` to show the email address and contact profiles under the text, as Contact does.
 - `page` is optional. Set a local address such as `/work/` to make the directory and prompt open that page instead of the section.
 
 In `help.md`, write keys as ``**`Esc`**`` to draw keycaps and typed commands as ``_`ls`_`` to show plain text.
 
 Keep `help.md`, because the `[?]` link and `?` shortcut open it. The build stops with a message for invalid fields, file names already taken or badly formed, links to missing sections, and footnotes, which are not supported.
 
+### Contact details
+
+Set `email` and `profiles` in `src/content/home.md`. Leave `email` out to remove the address and its prompt commands, then delete those commands from `help.md`. Every profile becomes a prompt command under its `name` and optional `alias`. Use `places` to choose where its link appears. `footer` covers the site footer and the CV page, and `contact` covers sections with `channels: true` and the `contact` commands. Without `places`, it appears in both.
+
+| Command            | Action                                                  |
+| ------------------ | ------------------------------------------------------- |
+| `email`            | Start an email                                          |
+| `copy email`       | Copy the address                                        |
+| `telegram`         | Open a named profile                                    |
+| `contact telegram` | Open a contact profile. `contact email` starts an email |
+
 ### Update the CV
 
 The `/cv/` page and the PDF are separate, so update both when your CV changes.
 
-1. Edit the text, email or page title in `src/content/cv.md`. Sections start with `##` and entries with `###`. Put dates in `_underscores_`.
+1. Edit the text or page title in `src/content/cv.md`. Sections start with `##` and entries with `###`. Put dates in `_underscores_`.
 2. Delete the old PDF from `public` and drop in the new one. Any file name works, and visitors download it under that name. Keep one PDF there.
 
 Anyone can download the PDF. The current copy has the phone number removed, so leave it out of new exports too.
 
-The name, job title and profile links on the page come from `src/content/home.md`.
+The name, job title, email and profile links on the page come from `src/content/home.md`.
 
 | Command          | Action           |
 | ---------------- | ---------------- |

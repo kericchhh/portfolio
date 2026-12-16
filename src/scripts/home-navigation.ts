@@ -6,7 +6,11 @@ import type { Motions, Navigation } from './vim-navigation'
 const scrollStep = 48
 
 function movePanel(panel: HTMLElement, step: number): void {
-  const links = [...panel.querySelectorAll<HTMLElement>('a:not(.back)')]
+  const links = [
+    ...panel.querySelectorAll<HTMLElement>(
+      'a:not(.back), button:not([hidden])',
+    ),
+  ]
   const index = links.findIndex((link) => link === document.activeElement)
   const start = index < 0 && step < 0 ? links.length : index
   const bounded = Math.max(0, Math.min(start + step, links.length - 1))

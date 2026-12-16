@@ -1,9 +1,10 @@
 ---
-import { getHome } from '../content/site'
+import { getHome, getProfiles } from '../content/site'
 import { findIcon } from '../content/work'
 import { newTab } from '../scripts/external-link'
 
-const { profiles, location, timeZone } = await getHome()
+const { location, timeZone } = await getHome()
+const profiles = await getProfiles('footer')
 const iconStyle = (name: string) => {
   const icon = findIcon(name)
   return icon && `--icon: url('${icon}')`
@@ -13,14 +14,8 @@ const iconStyle = (name: string) => {
 <footer>
   <div>
     {
-      profiles.map(({ name, alias, url }) => (
-        <a
-          href={url}
-          target={newTab(url)}
-          style={iconStyle(name)}
-          data-profile={name}
-          data-alias={alias}
-        >
+      profiles.map(({ name, url }) => (
+        <a href={url} target={newTab(url)} style={iconStyle(name)}>
           {name} ↗
         </a>
       ))

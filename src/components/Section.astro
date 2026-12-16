@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content'
 import { render } from 'astro:content'
 
 import { getHome } from '../content/site'
+import Channels from './Channels.astro'
 import Prose from './Prose.astro'
 
 interface Props {
@@ -19,4 +20,5 @@ const titleId = `${section.id}-title`
   <a href="#top" class="back">{labels.home}</a>
   <h2 id={titleId} tabindex="-1">{section.data.title}</h2>
   <Prose><Content /></Prose>
+  {section.data.channels && <Channels />}
 </section>

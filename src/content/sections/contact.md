@@ -2,6 +2,7 @@
 title: Contact
 order: 4
 layer: keyboard
+channels: true
 ---
 
-Message me on [LinkedIn](https://www.linkedin.com/in/karim-kerimbekov-b08807342/).
+Open for any work.

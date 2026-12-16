@@ -1,3 +1,4 @@
+import { copyText } from './clipboard'
 import type { Panels } from './directory-panels'
 import { newTab } from './external-link'
 import { hasModifier } from './keyboard-target'
@@ -62,6 +63,10 @@ export function bindPrompt(
     return undefined
   }
 
+  const copy = async (text: string) => {
+    const message = await copyText(text)
+    output.textContent = `${message} ${text}`
+  }
   const apply = (result: Result) => {
     output.textContent = result.type === 'print' ? result.text : ''
     if (result.type === 'open') panels.open(result.target)
@@ -69,6 +74,7 @@ export function bindPrompt(
     if (result.type === 'up') panels.up()
     if (result.type === 'visit') visit(result.url)
     if (result.type === 'download') download(result.url)
+    if (result.type === 'copy') void copy(result.text)
     if (result.type === 'vim') vim.toggle()
   }
   form.addEventListener('submit', (event) => {

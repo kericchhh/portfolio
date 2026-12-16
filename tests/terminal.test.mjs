@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { createTerminal } from '../src/scripts/terminal.ts'
+import { readTerminalData } from '../src/scripts/terminal-data.ts'
 
 const mastodon = 'https://social.example/@someone'
 const pages = new Map([
@@ -81,4 +82,49 @@ test('a supplied CV can be downloaded', () => {
   }
   assert.equal(complete('d'), 'download cv')
   assert.equal(setup().execute('download cv').type, 'print')
+})
+
+test('a supplied email can be written to or copied', () => {
+  const email = 'someone@social.example'
+  const { complete, execute } = setup({ email })
+  assert.deepEqual(execute('email'), { type: 'visit', url: `mailto:${email}` })
+  assert.deepEqual(execute('copy email'), { type: 'copy', text: email })
+  assert.equal(complete('e'), 'email')
+  assert.equal(complete('cop'), 'copy email')
+  for (const line of ['email', 'copy email'])
+    assert.equal(setup().execute(line).type, 'print', line)
+})
+
+test('contact goes directly to a supplied channel', () => {
+  const email = 'someone@social.example'
+  const { complete, execute } = setup({ email, contacts: ['mastodon'] })
+  assert.deepEqual(execute('contact email'), execute('email'))
+  for (const line of ['contact mastodon', 'contact masto'])
+    assert.deepEqual(execute(line), { type: 'visit', url: mastodon }, line)
+  assert.equal(complete('contact e'), 'contact email')
+  assert.equal(complete('contact m'), 'contact mastodon')
+})
+
+test('contact opens its section and rejects unavailable channels', () => {
+  const github = { name: 'github', url: 'https://code.example/someone' }
+  const { complete, execute } = setup({
+    sections: ['contact'],
+    profiles: [{ name: 'mastodon', url: mastodon }, github],
+    contacts: ['mastodon'],
+  })
+  assert.deepEqual(execute('contact'), { type: 'open', target: 'contact' })
+  assert.equal(complete('con'), 'contact')
+  for (const line of ['contact github', 'contact email'])
+    assert.equal(execute(line).type, 'print', line)
+})
+
+test('profiles are read with or without an alias', () => {
+  const profiles = `mastodon,masto,${mastodon} plain,,https://a.example/?a=1,2`
+  const dataset = { profiles, contacts: 'plain' }
+  const data = readTerminalData({ dataset })
+  assert.deepEqual(data.contacts, ['plain'])
+  assert.deepEqual(data.profiles, [
+    { name: 'mastodon', alias: 'masto', url: mastodon },
+    { name: 'plain', url: 'https://a.example/?a=1,2' },
+  ])
 })

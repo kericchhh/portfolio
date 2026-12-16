@@ -9,6 +9,10 @@ import { getProjects } from './work'
 
 type Section = CollectionEntry<'sections'>
 
+type Profile = CollectionEntry<'home'>['data']['profiles'][number]
+
+type Place = Profile['places'][number]
+
 type Cv = Readonly<{ entry: CollectionEntry<'cv'>; file: string | undefined }>
 
 export const cvPage = '/cv/'
@@ -24,6 +28,8 @@ const reserved = [
   'cv',
   'resume',
   'download',
+  'email',
+  'copy',
 ]
 
 const files = Object.keys(
@@ -71,6 +77,11 @@ export async function getHome(): Promise<CollectionEntry<'home'>['data']> {
   const entry = await getEntry('home', 'home')
   if (!entry) throw new Error('src/content/home.md is missing')
   return entry.data
+}
+
+export async function getProfiles(place: Place): Promise<Profile[]> {
+  const { profiles } = await getHome()
+  return profiles.filter(({ places }) => places.includes(place))
 }
 
 export async function getCv(): Promise<Cv | undefined> {

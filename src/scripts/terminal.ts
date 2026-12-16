@@ -4,6 +4,8 @@ export type TerminalData = Readonly<{
   sections: readonly string[]
   profiles: readonly Profile[]
   pages?: ReadonlyMap<string, string>
+  contacts?: readonly string[]
+  email?: string
   cvFile?: string
 }>
 
@@ -14,6 +16,7 @@ export type Result =
   | { type: 'vim' }
   | { type: 'visit'; url: string }
   | { type: 'download'; url: string }
+  | { type: 'copy'; text: string }
   | { type: 'print'; text: string }
 
 type Terminal = Readonly<{
@@ -28,15 +31,37 @@ function destination(target: string, { pages }: TerminalData): Result {
   return url ? { type: 'visit', url } : { type: 'open', target }
 }
 
-function createCommands(data: TerminalData) {
-  const { sections, profiles, cvFile } = data
+function nameContacts({ contacts = [], email }: TerminalData): string[] {
+  return [...(email ? ['email'] : []), ...contacts].map(
+    (name) => `contact ${name}`,
+  )
+}
+
+function createContacts({ profiles, contacts = [], email }: TerminalData) {
   const commands = new Map<string, Result>()
+  if (email)
+    commands.set('contact email', { type: 'visit', url: `mailto:${email}` })
+  for (const { name, alias, url } of profiles) {
+    if (!contacts.includes(name)) continue
+    commands.set(`contact ${name}`, { type: 'visit', url })
+    if (alias) commands.set(`contact ${alias}`, { type: 'visit', url })
+  }
+  return commands
+}
+
+function createCommands(data: TerminalData) {
+  const { sections, profiles, email, cvFile } = data
+  const commands = createContacts(data)
   for (const target of sections) commands.set(target, destination(target, data))
   for (const { name, alias, url } of profiles) {
     commands.set(name, { type: 'visit', url })
     if (alias) commands.set(alias, { type: 'visit', url })
   }
   if (sections.includes('cv')) commands.set('resume', destination('cv', data))
+  if (email) {
+    commands.set('email', { type: 'visit', url: `mailto:${email}` })
+    commands.set('copy email', { type: 'copy', text: email })
+  }
   if (cvFile) {
     for (const name of ['download', 'download cv', 'download resume'])
       commands.set(name, { type: 'download', url: cvFile })
@@ -75,13 +100,15 @@ function completeFrom(names: string[], line: string): string | undefined {
 }
 
 export function createTerminal(data: TerminalData): Terminal {
-  const { sections, profiles, cvFile } = data
+  const { sections, profiles, email, cvFile } = data
   const commands = createCommands(data)
   const completions = [
     ...sections,
     ...sections.map((name) => `cd ${name}`),
     ...profiles.map(({ name }) => name),
     ...(sections.includes('cv') ? ['resume'] : []),
+    ...nameContacts(data),
+    ...(email ? ['email', 'copy email'] : []),
     ...(cvFile ? ['download cv'] : []),
     'help',
     'ls',

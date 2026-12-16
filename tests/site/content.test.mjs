@@ -16,6 +16,10 @@ const section = (name, body, extra = '') =>
 const solo = (extra = '', body) =>
   write('projects/solo', `name: Solo\nsummary: About Solo.\n${extra}`, body)
 const about = section('about', 'Text.')
+const sampleHome = await readFile(
+  new URL('sample/src/content/home.md', import.meta.url),
+  'utf8',
+)
 const noProjects = ['src/content/projects']
 const noCv = ['src/content/cv.md']
 
@@ -59,15 +63,41 @@ test('a project uses the whole image beside it', async () => {
 })
 
 test('optional fields can be left blank', async () => {
-  const home = await readFile(
-    new URL('sample/src/content/home.md', import.meta.url),
-    'utf8',
-  )
   const dist = await buildSite(solo('order:\nstack:\nlinks:'), [
     'src/content/home.md',
-    home.replace(/profiles:[^]*?---/, 'profiles:\n---'),
+    sampleHome.replace(/profiles:[^]*?---/, 'profiles:\n---'),
   ])
   assert.doesNotMatch(await read(dist, ''), /data-profile/)
+})
+
+test('profiles appear only in their chosen places', async () => {
+  const profile = (name, places) =>
+    `  - name: ${name}\n    url: https://${name}.example\n${places}`
+  const profiles = [
+    profile('low', '    places: [footer]\n'),
+    profile('direct', '    places: [contact]\n'),
+    profile('both', ''),
+  ].join('')
+  const dist = await buildSite([
+    'src/content/home.md',
+    sampleHome.replace(/profiles:[^]*?---/, `profiles:\n${profiles}---`),
+  ])
+  const home = await read(dist, '')
+  const list = home.match(/<ul class="channel-list[^]*?<\/ul>/)?.[0] ?? ''
+  const footer = home.match(/<footer[^]*?<\/footer>/)?.[0] ?? ''
+  const names = (html) =>
+    [...html.matchAll(/https:\/\/(\w+)\.example/g)].map(([, name]) => name)
+  assert.deepEqual(names(list), ['direct', 'both'])
+  assert.deepEqual(names(footer), ['low', 'both'])
+})
+
+test('the email can be left out', async () => {
+  const dist = await buildSite([
+    'src/content/home.md',
+    sampleHome.replace(/email: .*\n/, ''),
+  ])
+  for (const page of ['', 'cv'])
+    assert.doesNotMatch(await read(dist, page), /mailto:|data-copy=|data-email/)
 })
 
 test('a renamed CV PDF is picked up on its own', async () => {

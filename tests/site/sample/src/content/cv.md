@@ -1,7 +1,6 @@
 ---
 title: Sample CV
 description: A sample CV.
-email: sample@example.com
 ---
 
 ## Work Experience

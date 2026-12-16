@@ -19,6 +19,8 @@ const webAddress = z.url({
   error: 'Use a full https:// address',
 })
 
+const places = ['footer', 'contact'] as const
+
 const isTimeZone = (timeZone: string): boolean => {
   try {
     return Boolean(new Intl.DateTimeFormat('en', { timeZone }))
@@ -39,6 +41,7 @@ const home = defineCollection({
     listing: text,
     promptHint: text,
     location: text,
+    email: blank(z.email().optional()),
     timeZone: text.refine(isTimeZone, 'Use a time zone such as Europe/Warsaw'),
     labels: z.strictObject({ home: text, next: text, download: text }),
     profiles: blank(
@@ -47,6 +50,7 @@ const home = defineCollection({
           z.strictObject({
             name: command,
             alias: command.optional(),
+            places: z.array(z.enum(places)).default([...places]),
             url: z.url({
               protocol: /^(?:https?|mailto)$/,
               error: 'Use a full https:// or mailto: address',
@@ -65,6 +69,7 @@ const sections = defineCollection({
     description: blank(text.optional()),
     order: blank(z.number().optional()),
     layer: blank(z.enum(layers).optional()),
+    channels: blank(z.boolean().default(false)),
     page: blank(
       z
         .string()
@@ -90,7 +95,6 @@ const cv = defineCollection({
   schema: z.strictObject({
     title: text,
     description: text,
-    email: z.email(),
   }),
 })
 

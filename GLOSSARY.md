@@ -23,4 +23,4 @@ The professional history of roles and responsibilities.
 The engineer’s biography, approach to engineering and personal interests.
 
 **Contact**:
-The destination for direct email and social links.
+The destination for email and direct messages on social profiles.

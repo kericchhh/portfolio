@@ -19,6 +19,7 @@
   --bg: #040404;
   --ink: #cecece;
   --muted: #929292;
+  --selection: #171717;
   --edge: clamp(24px, 5vw, 120px);
 }
 

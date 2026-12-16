@@ -1,9 +1,9 @@
 import type { Profile, TerminalData } from './terminal'
 
-function readProfile({ href, dataset }: HTMLAnchorElement): Profile[] {
-  const { profile, alias } = dataset
-  if (!profile) return []
-  return [{ name: profile, url: href, ...(alias ? { alias } : {}) }]
+function readProfile(entry: string): Profile[] {
+  const [name, alias, ...rest] = entry.split(',')
+  const url = rest.join(',')
+  return name && url ? [{ name, url, ...(alias ? { alias } : {}) }] : []
 }
 
 const words = (text = ''): string[] => text.split(' ').filter(Boolean)
@@ -14,14 +14,13 @@ function readPage(entry: string): [string, string][] {
 }
 
 export function readTerminalData({ dataset }: HTMLFormElement): TerminalData {
-  const { sections, pages, cvFile } = dataset
-  const profiles = document.querySelectorAll<HTMLAnchorElement>(
-    'footer a[data-profile]',
-  )
+  const { sections, pages, profiles, contacts, email, cvFile } = dataset
   return {
     sections: words(sections),
     pages: new Map(words(pages).flatMap(readPage)),
-    profiles: [...profiles].flatMap(readProfile),
+    contacts: words(contacts),
+    profiles: words(profiles).flatMap(readProfile),
+    ...(email ? { email } : {}),
     ...(cvFile ? { cvFile } : {}),
   }
 }

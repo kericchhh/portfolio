@@ -1,0 +1,140 @@
+---
+import { getHome, getProfiles } from '../content/site'
+import { findIcon } from '../content/work'
+import { newTab } from '../scripts/external-link'
+
+const { email } = await getHome()
+const profiles = await getProfiles('contact')
+---
+
+<div class="channels">
+  {
+    email && (
+      <div class="channel-email">
+        <a href={`mailto:${email}`}>{email}</a>
+        <button type="button" data-copy={email} hidden aria-label="Copy email">
+          [copy]
+        </button>
+        <span role="status" data-copy-status />
+      </div>
+    )
+  }
+  {
+    profiles.length > 0 && (
+      <ul class="channel-list">
+        {profiles.map(({ name, url }) => {
+          const icon = findIcon(name)
+          return (
+            <li>
+              <a href={url} target={newTab(url)}>
+                {icon && (
+                  <img
+                    loading="lazy"
+                    width="18"
+                    height="18"
+                    alt=""
+                    src={icon}
+                  />
+                )}
+                {name} <span>↗</span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    )
+  }
+</div>
+
+<script>
+  import { initCopyButtons } from '../scripts/copy-button'
+
+  initCopyButtons()
+</script>
+
+<style>
+  .channels {
+    container-type: inline-size;
+    margin-top: 0.5rem;
+  }
+
+  .channel-email {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.5rem 1em;
+  }
+
+  .channel-email a {
+    grid-column: 1 / -1;
+    min-height: 44px;
+    align-content: center;
+    font:
+      450 clamp(1.25rem, 8.8cqi, 3rem)/1.35 Inter,
+      sans-serif;
+    letter-spacing: -0.045em;
+    color: white;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--muted);
+    text-underline-offset: 0.16em;
+  }
+
+  button {
+    min-height: 44px;
+  }
+
+  [role='status'] {
+    color: var(--muted);
+  }
+
+  .channel-list {
+    margin-top: clamp(12px, 2.5svh, 32px);
+  }
+
+  .channel-list li {
+    margin: 0;
+  }
+
+  .channel-list a {
+    display: flex;
+    gap: 1em;
+    align-items: center;
+    min-height: clamp(44px, 6svh, 68px);
+    padding-inline: 0.8em;
+    border-left: 2px solid transparent;
+    font-size: clamp(16px, 1.3vw, 22px);
+    text-decoration: none;
+  }
+
+  .channel-list span {
+    margin-left: auto;
+    color: var(--muted);
+  }
+
+  .channel-email a:is(:hover, :focus-visible) {
+    text-decoration-color: currentcolor;
+  }
+
+  .channel-list a:is(:hover, :focus-visible) {
+    background: var(--selection);
+    color: white;
+    border-color: var(--ink);
+  }
+
+  .channel-list a:is(:hover, :focus-visible) span {
+    color: inherit;
+  }
+
+  img {
+    width: 1.1em;
+    height: 1.1em;
+    filter: invert(1);
+    opacity: 0.85;
+  }
+
+  @media print, (forced-colors: active) and (prefers-color-scheme: light) {
+    img {
+      filter: none;
+    }
+  }
+</style>

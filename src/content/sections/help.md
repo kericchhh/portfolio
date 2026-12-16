@@ -40,8 +40,14 @@ title: Help
   Open a section
 - _`cd ..`_\
   Go up one level
-- _`github`, `linkedin`_\
+- _`github`, `linkedin`, `telegram`, `x`_\
   Open a profile
+- _`contact email`_\
+  Go straight to a contact option
+- _`email`_\
+  Write an email
+- _`copy email`_\
+  Copy the address
 - _`cv`_\
   Open the CV
 - _`download cv`_\
