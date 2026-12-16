@@ -3,6 +3,8 @@ import { readdirSync } from 'node:fs'
 import type { CollectionEntry } from 'astro:content'
 import { getCollection, getEntry } from 'astro:content'
 
+import type { Layer } from '../scripts/assembly-parts'
+import { listReservedWords } from '../scripts/terminal-commands'
 import { assertLinks } from './links'
 import { byOrder } from './order'
 import { getProjects } from './work'
@@ -15,7 +17,13 @@ type Place = Profile['places'][number]
 
 type Cv = Readonly<{ entry: CollectionEntry<'cv'>; file: string | undefined }>
 
-export const cvPage = '/cv/'
+type Destination = Readonly<{
+  id: string
+  page?: string | undefined
+  layer?: Layer | undefined
+}>
+
+const cvPage = '/cv/'
 
 const reserved = [
   'top',
@@ -24,23 +32,7 @@ const reserved = [
   'command-detail',
   'local-time',
   'desktop-tip',
-  'cd',
-  'ls',
-  'clear',
-  'vim',
-  'cv',
-  'resume',
-  'download',
-  'email',
-  'copy',
-  'whoami',
-  'neofetch',
-  'sudo',
-  'sound',
-  'inspect',
-  'expand',
-  'collapse',
-  'reset',
+  ...listReservedWords(),
 ]
 
 const files = Object.keys(
@@ -129,4 +121,15 @@ export async function getSections(): Promise<{
   ])
   await assertContent(all, await getCv())
   return { all, listed }
+}
+
+export async function getDestinations(): Promise<Destination[]> {
+  const { listed } = await getSections()
+  const sections = listed.map(({ id, data: { page, layer } }) => ({
+    id,
+    page,
+    layer,
+  }))
+  if (!(await getCv())) return sections
+  return [...sections, { id: 'cv', page: cvPage, layer: 'slot' }]
 }

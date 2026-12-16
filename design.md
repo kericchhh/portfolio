@@ -133,7 +133,7 @@ Let the idle prompt cursor pulse briefly, then settle. Keep the mainframe still 
 
 Give immediate mechanical tap feedback and open links on the first tap. Simplify the typography and panel movements on touchscreens. Preserve native browser gestures and keep every action available without motion sensors.
 
-Use CSS, Motion, SVG and the View Transitions API where supported. Adapt to device capabilities and user preferences while preserving the same content, navigation and visual identity across three levels.
+Use CSS, SVG and the View Transitions API where supported. Adapt to device capabilities and user preferences while preserving the same content, navigation and visual identity across three levels.
 
 - **Standard.** Start with pre-rendered architecture, fewer moving layers and simplified transitions. Keep the static composition and ordinary links usable before enhancements load.
 - **Full.** Add spatial effects and richer choreography on capable devices. Load WebGL or shaders selectively only when the effect justifies its measured cost against the [performance targets](README.md#performance-targets).

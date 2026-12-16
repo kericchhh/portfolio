@@ -1,0 +1,104 @@
+@import './suggestions.css';
+
+.prompt {
+  scroll-margin-block: 1rem;
+  position: relative;
+  order: 3;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0 1ch;
+  align-items: center;
+}
+
+.prompt label,
+.command-line,
+.suggestions {
+  grid-row: 2;
+}
+
+.prompt input {
+  min-width: 0;
+  width: 100%;
+  caret-color: white;
+  padding: 6px 0;
+}
+
+.prompt input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.prompt input:focus::placeholder {
+  color: transparent;
+}
+
+.prompt input:placeholder-shown:not(:focus) {
+  padding-left: 1.2em;
+}
+
+.output {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  grid-area: 1 / 2;
+  color: var(--muted);
+  font-size: max(13px, 0.9em);
+}
+
+.output:not(:empty) {
+  margin-bottom: 0.65em;
+}
+
+.prompt:has([aria-expanded='true']) .output {
+  visibility: hidden;
+}
+
+.fetch {
+  display: flex;
+  align-items: center;
+  gap: 1.4ch;
+}
+
+.fetch-art {
+  flex: none;
+  white-space: pre;
+  line-height: 1.18;
+  color: var(--ink);
+}
+
+.prompt .fetch strong {
+  display: block;
+  margin-bottom: 0.2em;
+  font-weight: 400;
+  color: white;
+}
+
+.command-line {
+  position: relative;
+  min-width: 0;
+}
+
+.ghost {
+  position: absolute;
+  inset: 6px 0;
+  overflow: hidden;
+  color: var(--muted);
+  white-space: pre;
+  pointer-events: none;
+}
+
+.command-line:has(:placeholder-shown:not(:focus))::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.54em);
+  width: 0.59em;
+  height: 1.08em;
+  background: var(--soft);
+  pointer-events: none;
+}
+
+@media (width <= 760px) {
+  .prompt input,
+  .ghost {
+    font-size: 16px;
+  }
+}

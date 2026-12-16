@@ -11,16 +11,12 @@ import Prompt from './Prompt.astro'
     z-index: 3;
     background: var(--bg);
     padding: 1rem;
-    border: 1px solid #373737;
+    border: 1px solid var(--line);
   }
 
   .command-bar:not(:focus-within) {
     clip-path: inset(50%);
     pointer-events: none;
-  }
-
-  .command-bar :global(.prompt) {
-    animation: none;
   }
 
   @media print {

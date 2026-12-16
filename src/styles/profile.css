@@ -26,7 +26,7 @@
     sans-serif;
   letter-spacing: -0.05em;
   text-decoration-thickness: 1px;
-  text-decoration-color: #595959;
+  text-decoration-color: var(--line-bright);
   text-underline-offset: 0.14em;
   text-wrap: balance;
 }

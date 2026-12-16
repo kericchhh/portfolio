@@ -22,7 +22,12 @@
   --icon-size: 1.1em;
   --bg: #040404;
   --ink: #cecece;
+  --bright: #eee;
+  --soft: #aaa;
   --muted: #929292;
+  --line: #373737;
+  --line-strong: #494949;
+  --line-bright: #595959;
   --selection: #171717;
   --edge: clamp(24px, 5vw, 120px);
 }
@@ -113,7 +118,7 @@ main {
 .identity p {
   font-size: clamp(16px, 1.52vw, 24px);
   letter-spacing: -0.025em;
-  color: #aaa;
+  color: var(--soft);
   margin-top: 0.45rem;
 }
 

@@ -34,7 +34,7 @@
     330 clamp(48px, 6vw, 110px)/1 Inter,
     sans-serif;
   letter-spacing: -0.07em;
-  color: #eee;
+  color: var(--bright);
 }
 
 .study-art {
@@ -124,7 +124,7 @@
   .study h2 + * {
     margin-top: clamp(2rem, 5svh, 4rem);
     padding-top: 1.4rem;
-    border-top: 1px solid #393939;
+    border-top: 1px solid var(--line);
   }
 
   .study article > a {

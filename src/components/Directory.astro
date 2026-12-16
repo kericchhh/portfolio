@@ -1,49 +1,34 @@
 ---
 import '../styles/directory.css'
 
-import { cvPage, getCv, getHome, getSections } from '../content/site'
-import type { Layer } from '../scripts/assembly-parts'
+import { getDestinations, getHome, getSections } from '../content/site'
 import Prompt from './Prompt.astro'
 import Section from './Section.astro'
 
-const cvLayer: Layer = 'slot'
 const { listing } = await getHome()
-const { all, listed } = await getSections()
-const cv = await getCv()
-const lastIndex = listed.length - (cv ? 0 : 1)
+const { all } = await getSections()
+const destinations = await getDestinations()
 const timing = (index: number) => ({
-  '--delay': String(60 + (340 * index) / Math.max(4, lastIndex)) + 'ms',
+  '--delay':
+    String(60 + (340 * index) / Math.max(4, destinations.length - 1)) + 'ms',
 })
-const number = (index: number) => String(index).padStart(2, '0')
 ---
 
 <nav class="directory" aria-label="Directory">
   <p class="listing">~ $ {listing}</p>
   {
-    listed.map(({ id, data }, index) => (
+    destinations.map(({ id, page, layer }, index) => (
       <a
-        href={data.page ?? `#${id}`}
+        href={page ?? `#${id}`}
         style={timing(index)}
         data-section={id}
-        data-layer={data.layer}
+        data-layer={layer}
         data-current={index === 0 ? '' : undefined}
       >
-        <span aria-hidden="true">{number(index + 1)}</span>
+        <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         {id}/
       </a>
     ))
-  }
-  {
-    cv && (
-      <a
-        href={cvPage}
-        style={timing(listed.length)}
-        data-section="cv"
-        data-layer={cvLayer}
-      >
-        <span aria-hidden="true">{number(listed.length + 1)}</span>cv/
-      </a>
-    )
   }
 </nav>
 

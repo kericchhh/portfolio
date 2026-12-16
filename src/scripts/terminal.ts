@@ -1,7 +1,8 @@
 import type { ModelCommand } from './model-commands.ts'
+import { listCommands, openSection } from './terminal-commands.ts'
 import type { Suggestion } from './terminal-suggestions.ts'
 import {
-  listSuggestions,
+  isSuggestion,
   matchSuggestions,
   suggestCommands,
 } from './terminal-suggestions.ts'
@@ -43,61 +44,6 @@ type Terminal = Readonly<{
 const print = (text: string): Result => ({ type: 'print', text })
 const miss = (text: string): Result => ({ type: 'print', text, failed: true })
 
-function destination(target: string, { pages }: TerminalData): Result {
-  const url = pages?.get(target)
-  return url ? { type: 'visit', url } : { type: 'open', target }
-}
-
-function createContacts({ profiles, contacts = [], email }: TerminalData) {
-  const commands = new Map<string, Result>()
-  if (email)
-    commands.set('contact email', { type: 'visit', url: `mailto:${email}` })
-  for (const { name, alias, url } of profiles) {
-    if (!contacts.includes(name)) continue
-    commands.set(`contact ${name}`, { type: 'visit', url })
-    if (alias) commands.set(`contact ${alias}`, { type: 'visit', url })
-  }
-  return commands
-}
-
-function addModelCommands(commands: Map<string, Result>): void {
-  const names: ModelCommand[] = ['inspect', 'expand', 'collapse', 'reset']
-  for (const command of names) commands.set(command, { type: 'model', command })
-}
-
-function createCommands(data: TerminalData) {
-  const { sections, profiles, email, cvFile, handle } = data
-  const commands = createContacts(data)
-  for (const target of sections) commands.set(target, destination(target, data))
-  for (const { name, alias, url } of profiles) {
-    commands.set(name, { type: 'visit', url })
-    if (alias) commands.set(alias, { type: 'visit', url })
-  }
-  if (sections.includes('cv')) commands.set('resume', destination('cv', data))
-  if (email) {
-    commands.set('email', { type: 'visit', url: `mailto:${email}` })
-    commands.set('copy email', { type: 'copy', text: email })
-  }
-  if (cvFile) {
-    for (const name of ['download', 'download cv', 'download resume'])
-      commands.set(name, { type: 'download', url: cvFile })
-  }
-  if (data.hasModel) addModelCommands(commands)
-  if (handle) {
-    commands.set('whoami', print(handle))
-    commands.set('neofetch', { type: 'fetch' })
-  }
-  commands.set('help', { type: 'open', target: 'help' })
-  commands.set('?', { type: 'open', target: 'help' })
-  commands.set('ls', print(sections.map((name) => `${name}/`).join(' ')))
-  commands.set('sound', { type: 'sound' })
-  commands.set('sound on', { type: 'sound', enabled: true })
-  commands.set('sound off', { type: 'sound', enabled: false })
-  commands.set('vim', { type: 'vim' })
-  commands.set('clear', print(''))
-  return commands
-}
-
 function changeDirectory(path: string, data: TerminalData): Result {
   if (/^\.\.\/?$/.test(path)) return { type: 'up' }
   const name = path
@@ -105,7 +51,7 @@ function changeDirectory(path: string, data: TerminalData): Result {
     .replace(/^(?:~|\.{1,2})?\//, '')
     .replace(/\/$/, '')
   if (['', '~', '..'].includes(name)) return { type: 'index' }
-  if (data.sections.includes(name)) return destination(name, data)
+  if (data.sections.includes(name)) return openSection(name, data)
   return miss(`cd: no such directory: ${path}`)
 }
 
@@ -127,8 +73,9 @@ function completeFrom(
 }
 
 export function createTerminal(data: TerminalData): Terminal {
-  const commands = createCommands(data)
-  const suggestions = listSuggestions(data)
+  const commands = listCommands(data)
+  const results = new Map(commands.map(({ name, result }) => [name, result]))
+  const suggestions = commands.filter(isSuggestion)
 
   return {
     execute(line) {
@@ -144,9 +91,7 @@ export function createTerminal(data: TerminalData): Terminal {
         .replace(/\s+/g, ' ')
         .replace(/^\.?\//, '')
         .replace(/\/$/, '')
-      return (
-        commands.get(name) ?? miss(`command not found: ${input}. Try help.`)
-      )
+      return results.get(name) ?? miss(`command not found: ${input}. Try help.`)
     },
     complete: (line) => completeFrom(suggestions, line),
     suggest: (line) => suggestCommands(suggestions, line),

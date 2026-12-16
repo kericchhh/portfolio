@@ -29,7 +29,7 @@
 
 .directory span {
   font-size: 0.72em;
-  color: #939393;
+  color: var(--muted);
 }
 
 .directory a::before {
@@ -47,8 +47,8 @@
 
 .directory a[data-current] {
   background: var(--selection);
-  color: #eee;
-  border-color: #cfcfcf;
+  color: var(--bright);
+  border-color: var(--ink);
 }
 
 .directory a[data-current]::before,
@@ -129,7 +129,7 @@ main .destination:has(.channels) p {
   align-items: center;
   gap: 1em;
   margin-block: 1.8em 0.75em;
-  color: #eee;
+  color: var(--bright);
   font-size: max(13px, 0.9em);
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -138,7 +138,7 @@ main .destination:has(.channels) p {
 #help h3::after {
   content: '';
   flex: 1;
-  border-top: 1px solid #494949;
+  border-top: 1px solid var(--line-strong);
 }
 
 #help li {
@@ -151,7 +151,7 @@ main .destination:has(.channels) p {
   font:
     400 1em/1.4 Inter,
     sans-serif;
-  color: #aaa;
+  color: var(--soft);
 }
 
 #help li br {
@@ -168,7 +168,7 @@ main .destination:has(.channels) p {
 
 #help code {
   font-family: inherit;
-  color: #eee;
+  color: var(--bright);
   white-space: nowrap;
 }
 
@@ -176,7 +176,7 @@ main .destination:has(.channels) p {
   display: inline-block;
   min-width: 1.8em;
   padding-inline: 0.4em;
-  border: 1px solid #595959;
+  border: 1px solid var(--line-bright);
   border-bottom-width: 2px;
   border-radius: 3px;
   background: #191919;

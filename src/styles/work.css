@@ -28,7 +28,7 @@
     330 clamp(48px, 6vw, 110px)/1 Inter,
     sans-serif;
   letter-spacing: -0.07em;
-  color: #eee;
+  color: var(--bright);
   margin-bottom: 0.5em;
 }
 

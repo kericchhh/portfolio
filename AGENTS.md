@@ -47,7 +47,7 @@ Ask for prioritized findings with file locations, impact and verification gaps. 
 
 - Start with semantic HTML, logical headings, keyboard controls, visible focus and appropriate alternative text. Check layouts from narrow screens upward.
 - Use optimized responsive images with intrinsic dimensions. Load the primary image eagerly and defer offscreen media. Self-host subset fonts.
-- Render essential content without JavaScript. Prefer CSS for simple motion. Load Motion only where needed, animate opacity and transforms, honor reduced motion and simplify expensive effects on slower devices.
+- Render essential content without JavaScript. Prefer CSS for simple motion. Animate opacity and transforms, honor reduced motion and simplify expensive effects on slower devices.
 - Check the budgets in [README.md](README.md) when changing a page. Verify keyboard navigation, reduced motion and mobile rendering manually.
 
 ## Before finishing

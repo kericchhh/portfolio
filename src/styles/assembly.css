@@ -51,7 +51,7 @@ canvas:focus-visible {
 
 .stage button {
   background: var(--bg);
-  color: #aaa;
+  color: var(--soft);
   padding: 0.5rem;
   min-height: 42px;
   font-size: 13px;

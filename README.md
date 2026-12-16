@@ -1,6 +1,6 @@
 # Personal portfolio
 
-Static Astro project with strict TypeScript, Tailwind CSS and Motion. The homepage at `/` presents the interactive Assembly model. `/assembly/` redirects to it.
+Static Astro project with strict TypeScript and Tailwind CSS. The homepage at `/` presents the interactive Assembly model. `/assembly/` redirects to it.
 
 ## Setup
 
@@ -28,7 +28,7 @@ Husky checks staged files before commits. GitHub Actions runs the complete check
 
 [Static rendering decision](docs/adr/0001-static-portfolio.md) · [Engineering conventions](AGENTS.md) · [Design specification](design.md)
 
-Import `src/styles/global.css` in the first shared layout. Use local Markdown and typed data for content. Add Motion only to interactions that need it.
+Import `src/styles/global.css` in the first shared layout. Use local Markdown and typed data for content. Use CSS for simple motion.
 
 For Vercel, use the Astro preset with Node.js 24, `bun run build` and output directory `dist`. No server adapter is needed.
 

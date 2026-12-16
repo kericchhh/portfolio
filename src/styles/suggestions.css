@@ -1,67 +1,10 @@
-.prompt {
-  position: relative;
-  order: 3;
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0 1ch;
-  align-items: center;
-}
-
-.prompt label,
-.command-line,
-.suggestions {
-  grid-row: 2;
-}
-
-.prompt input {
-  min-width: 0;
-  width: 100%;
-  caret-color: white;
-  padding: 6px 0;
-}
-
-.prompt input::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-
-.prompt input:focus::placeholder {
-  color: transparent;
-}
-
-.prompt input:placeholder-shown:not(:focus) {
-  padding-left: 1.2em;
-}
-
-.output {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  grid-area: 1 / 2;
-  color: var(--muted);
-  font-size: max(13px, 0.9em);
-}
-
-.command-line {
-  position: relative;
-  min-width: 0;
-}
-
-.ghost {
-  position: absolute;
-  inset: 6px 0;
-  overflow: hidden;
-  color: var(--muted);
-  white-space: pre;
-  pointer-events: none;
-}
-
 .suggestions {
   position: absolute;
   z-index: 1;
   bottom: calc(100% + 0.8rem);
   left: 0;
   width: min(32rem, 100vw - 2 * var(--edge));
-  border: 1px solid #494949;
+  border: 1px solid var(--line-strong);
   background: var(--bg);
   font-size: clamp(13px, 1vw, 15px);
 }
@@ -98,7 +41,7 @@
 #commands span + span,
 .command-detail,
 .command-keys {
-  color: #aaa;
+  color: var(--soft);
 }
 
 #commands span + span,
@@ -111,12 +54,12 @@
 .command-detail:not(:empty) {
   order: -1;
   padding: 0.65em 1em;
-  border-bottom: 1px solid #373737;
+  border-bottom: 1px solid var(--line);
 }
 
 .command-keys {
   padding: 0.65em 1em;
-  border-top: 1px solid #373737;
+  border-top: 1px solid var(--line);
   color: var(--muted);
 }
 
@@ -131,13 +74,6 @@
 
 .command-bar .suggestions {
   max-width: 100%;
-}
-
-@media (width <= 760px) {
-  .prompt input,
-  .ghost {
-    font-size: 16px;
-  }
 }
 
 @media (width <= 760px), (pointer: coarse) {
@@ -162,14 +98,4 @@
   #commands [role='option'] {
     grid-template-columns: 1fr;
   }
-}
-
-.command-line:has(:placeholder-shown:not(:focus))::before {
-  content: '';
-  position: absolute;
-  top: calc(50% - 0.54em);
-  width: 0.59em;
-  height: 1.08em;
-  background: #aaa;
-  pointer-events: none;
 }
