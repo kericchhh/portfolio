@@ -4,7 +4,8 @@ import '../styles/cv.css'
 import { render } from 'astro:content'
 
 import Prompt from '../components/Prompt.astro'
-import { getCv, getHome, getProfiles } from '../content/site'
+import Skills from '../components/Skills.astro'
+import { getCv, getHome, getProfiles, skillsId } from '../content/site'
 import Shell from '../layouts/Shell.astro'
 import { newTab } from '../scripts/external-link'
 
@@ -18,9 +19,12 @@ type Props = NonNullable<Awaited<ReturnType<typeof getCv>>>
 const { name, role, email, labels } = await getHome()
 const profiles = await getProfiles('footer')
 const { entry, file } = Astro.props
-const { title, description } = entry.data
+const { title, description, skills } = entry.data
 const { Content, headings } = await render(entry)
-const parts = headings.filter(({ depth }) => depth === 2)
+const parts = [
+  ...headings.filter(({ depth }) => depth === 2),
+  ...(skills.length > 0 ? [{ slug: skillsId, text: 'Skills' }] : []),
+]
 ---
 
 <Shell title={title} description={description} framed>
@@ -63,12 +67,15 @@ const parts = headings.filter(({ depth }) => depth === 2)
     </div>
     <article class="cv-body" tabindex="-1" aria-label="CV">
       <Content />
+      {skills.length > 0 && <Skills id={skillsId} groups={skills} />}
     </article>
   </main>
 </Shell>
 
 <script>
   import { initReadingPage } from '../scripts/reading-page'
+  import { initSkills } from '../scripts/skills-toggle'
 
   initReadingPage('.cv-body', '/')
+  initSkills()
 </script>

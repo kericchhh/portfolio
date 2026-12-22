@@ -1,0 +1,202 @@
+---
+import type { CollectionEntry } from 'astro:content'
+
+import { findIcon } from '../content/work'
+
+interface Props {
+  id: string
+  groups: CollectionEntry<'cv'>['data']['skills']
+}
+
+const { id, groups } = Astro.props
+const hasMore = groups.some(({ more }) => more.length > 0)
+const items = (names: string[], more: boolean) =>
+  names.map((name) => ({ name, more, icon: findIcon(name) }))
+---
+
+<section id={id} class="skills">
+  <div class="skills-head">
+    <h2 id={`${id}-title`}>Skills</h2>
+    {
+      hasMore && (
+        <button
+          type="button"
+          class="skills-toggle"
+          aria-controls={`${id}-groups`}
+          aria-expanded="true"
+          hidden
+        >
+          <span class="skills-toggle-label">See less</span>
+          <span class="sr-only"> skills</span>
+        </button>
+      )
+    }
+  </div>
+  <dl id={`${id}-groups`} class="skill-groups">
+    {
+      groups.map(({ name, shown, more }) => (
+        <div class="skill-group" data-more={shown.length === 0 || undefined}>
+          <dt>{name}</dt>
+          <dd>
+            <ul>
+              {[...items(shown, false), ...items(more, true)].map(
+                ({ name: skill, more: extra, icon }) => (
+                  <li class="tech" data-more={extra || undefined}>
+                    {icon && (
+                      <img
+                        width="18"
+                        height="18"
+                        alt=""
+                        src={icon}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                    {skill}
+                  </li>
+                ),
+              )}
+            </ul>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .skill-groups,
+  .skill-group {
+    display: grid;
+  }
+
+  .skill-groups {
+    gap: 1.25em;
+  }
+
+  .skill-group {
+    gap: 0.4em 1em;
+    align-items: baseline;
+  }
+
+  dt {
+    font:
+      0.9em/1.6 Plex,
+      monospace;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em 1.2em;
+  }
+
+  .tech img {
+    display: inline-block;
+    margin-inline-end: 0.4em;
+    vertical-align: middle;
+  }
+
+  @media screen {
+    .skills {
+      scroll-margin-top: 5svh;
+    }
+
+    .skills-head {
+      display: flex;
+      align-items: center;
+      gap: 1em;
+      font-size: max(13px, 0.86em);
+      margin-block: 3.5em 1.75em;
+    }
+
+    .skills-head h2 {
+      flex: 1;
+      margin: 0;
+      font-size: inherit;
+    }
+
+    .skills-toggle:not([hidden]) {
+      display: flex;
+      align-items: center;
+      gap: 0.65em;
+      min-height: 44px;
+      margin-block: -10px;
+      padding-inline: 0.25em;
+      font-family: Plex, monospace;
+      color: var(--soft);
+      cursor: pointer;
+    }
+
+    .skills-toggle::after {
+      content: '';
+      width: 0.48em;
+      height: 0.48em;
+      border-right: 1.5px solid;
+      border-bottom: 1.5px solid;
+      transform: translateY(-0.12em) rotate(45deg);
+    }
+
+    .skills-toggle[aria-expanded='true']::after {
+      transform: translateY(0.12em) rotate(225deg);
+    }
+
+    .skills-toggle:is(:focus-visible, :hover) {
+      color: var(--bright);
+    }
+
+    .skill-groups {
+      container-type: inline-size;
+      font-size: 0.94em;
+      color: var(--ink);
+    }
+
+    dt {
+      color: var(--muted);
+    }
+
+    .skills[data-collapsed] [data-more] {
+      display: none;
+    }
+  }
+
+  @media screen and (width > 760px) {
+    .skills-head {
+      margin-top: 5em;
+    }
+  }
+
+  @container (width >= 30rem) {
+    .skill-group {
+      grid-template-columns: 6.5em minmax(0, 1fr);
+    }
+  }
+
+  @media print {
+    .skills-toggle {
+      display: none;
+    }
+
+    .skills-head {
+      break-after: avoid;
+    }
+
+    .skill-groups {
+      font-size: 10pt;
+      gap: 0.55em;
+    }
+
+    .skill-group {
+      grid-template-columns: 6.5em minmax(0, 1fr);
+      break-inside: avoid;
+    }
+
+    ul {
+      gap: 0.2em 1em;
+    }
+
+    .skill-group li {
+      margin: 0;
+    }
+  }
+</style>

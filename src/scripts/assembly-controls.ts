@@ -7,6 +7,7 @@ import { isHandheld } from './keyboard-target'
 import type { ModelCommand, Report } from './model-commands'
 import { modelUnavailable, registerModel } from './model-commands'
 import { playCue } from './sound'
+import { startOnIntent } from './visitor-intent'
 
 type Phase = 'idle' | 'loading' | 'ready' | 'failed'
 
@@ -194,7 +195,6 @@ export function initAssemblies(): void {
     controls.init()
     registerModel(controls.execute)
     if (isHandheld()) continue
-    if (document.readyState === 'complete') load()
-    else window.addEventListener('load', load, { once: true })
+    startOnIntent(load)
   }
 }

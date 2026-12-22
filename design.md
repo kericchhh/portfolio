@@ -50,7 +50,7 @@ Keep the name and controls stationary. On directory hover or keyboard focus, Wor
 
 Use Blender to author a modular GLB and Three.js to render it directly. Use Meshopt geometry compression, vertex colors and procedural concrete grain. Revisit KTX2 only if image textures become necessary. Measure decoder overhead and keep compression where it improves delivery. Reuse geometry and materials across repeated parts.
 
-Show a lightweight still matching the opening pose. Reserve its space and keep the directory usable immediately. On narrow touchscreens, wait for Inspect or a model command before loading the renderer, decoders and model. On larger screens, load them after critical content so the directory can preview each section. Keep the still if rendering fails. Report all deferred bytes separately from the [initial page budget](README.md#performance-targets).
+Show a lightweight still matching the opening pose. Reserve its space and keep the directory usable immediately. On narrow touchscreens, wait for Inspect or a model command before loading the renderer, decoders and model. On larger screens, load them after critical content once the visitor first moves the pointer, presses a key, scrolls or focuses, so the directory can preview each section. Keep the still if rendering fails. Report all deferred bytes separately from the [initial page budget](README.md#performance-targets).
 
 | Starting budget                          | Target                                 |
 | ---------------------------------------- | -------------------------------------- |

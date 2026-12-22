@@ -1,7 +1,7 @@
 @import './cv-print.css';
 @import './cv-scroll.css';
 
-.cv :is(.cv-body, h2):focus-visible {
+.cv :is(.cv-body, h2, .skills):focus-visible {
   outline: none;
 }
 

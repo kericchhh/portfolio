@@ -1,6 +1,26 @@
 ---
 title: Karim Kerimbekov — CV
 description: CV of Karim Kerimbekov, software engineer based in Kraków. Work experience, projects, technical skills and education.
+skills:
+  - name: Languages
+    shown: [TypeScript, JavaScript, Go, Python]
+  - name: Frontend
+    shown: [React, TanStack Query, Tailwind CSS, Zustand]
+    more: [Redux, React Hook Form, HTML5, CSS3]
+  - name: Backend
+    shown: [Node.js, Express, Go standard library, REST APIs]
+    more: [Socket.IO, Zod]
+  - name: Databases
+    shown: [PostgreSQL, SQL, Drizzle ORM]
+    more: [sqlc]
+  - name: Testing
+    shown: [Vitest, Playwright, React Testing Library]
+    more: [Go unit and integration tests, Manual testing]
+  - name: Infra
+    shown: [Docker, Kubernetes, GitHub Actions]
+    more: [Docker Compose, Helm, Argo CD, Prometheus, Grafana]
+  - name: Workflow
+    more: [Linux, Git, Vite, Postman, Linear, Codex, Claude Code]
 ---
 
 ## Work Experience
@@ -40,19 +60,6 @@ Front-End Developer Intern _August 2026 – November 2026_
 - Building a Rust simulation engine where AI agents play rival empires over MCP; every change is an event in an append-only SQLite log, and each seat sees only what its character could know.
 - Ran each agent turn in an OS sandbox (bubblewrap on Linux, sandbox-exec on macOS) with no access to host files and network access only through a proxy that allows the provider’s hosts.
 - Built a Tauri and React desktop app with TypeScript types generated from Rust, tested with property-based replay tests and golden snapshot tests.
-
-## Technical Skills
-
-- **Languages and Runtimes**\
-  TypeScript, JavaScript, Go, Python, Node.js
-- **Frontend**\
-  React, Zustand, Redux, TanStack Query, React Hook Form, HTML5, CSS3, Tailwind CSS
-- **Backend and Databases**\
-  Go standard library, PostgreSQL, SQL, sqlc, REST APIs, Express.js, Drizzle ORM, Socket.IO
-- **Testing**\
-  Go unit and integration tests, Vitest, React Testing Library, Playwright, manual testing
-- **Tools**\
-  Linux, Git, GitHub Actions, Docker, Docker Compose, Kubernetes, Helm, Argo CD, Prometheus, Grafana, Vite, Postman, Zod
 
 ## Education
 

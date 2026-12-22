@@ -92,6 +92,14 @@ export async function getCv(): Promise<Cv | undefined> {
   return entry && { entry, file: findCvFile() }
 }
 
+export const skillsId = 'skills'
+
+function skillsAnchor({ entry }: Cv) {
+  if (entry.data.skills.length === 0) return []
+  const html = `<h2 id="${skillsId}">`
+  return [{ id: skillsId, collection: 'cv', data: {}, rendered: { html } }]
+}
+
 async function assertContent(all: Section[], cv?: Cv): Promise<void> {
   const projects = await getProjects()
   assertFootnotes(all)
@@ -99,7 +107,7 @@ async function assertContent(all: Section[], cv?: Cv): Promise<void> {
     { path: '/', entries: all },
     { path: '/work/', entries: [] },
     ...projects.map(({ page, entry }) => ({ path: page, entries: [entry] })),
-    ...(cv ? [{ path: cvPage, entries: [cv.entry] }] : []),
+    ...(cv ? [{ path: cvPage, entries: [cv.entry, ...skillsAnchor(cv)] }] : []),
   ])
 }
 

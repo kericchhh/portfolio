@@ -95,6 +95,17 @@ const cv = defineCollection({
   schema: z.strictObject({
     title: text,
     description: text,
+    skills: blank(
+      z
+        .array(
+          z.strictObject({
+            name: text,
+            shown: blank(z.array(text).default([])),
+            more: blank(z.array(text).default([])),
+          }),
+        )
+        .default([]),
+    ),
   }),
 })
 
